@@ -529,66 +529,14 @@
   <script>
     (function() {
       'use strict';
+      try {
 
-      const APP_VERSION = '1.0.0';
+      const APP_VERSION = '1.0.1';
       const SCHEMA_VERSION = 1;
       const STORAGE_KEY = 'hafezyar_tnb_state_v1';
       const LADDER_INTERVALS = [0, 1, 2, 3, 4]; // روزهای ۰، ۱، ۳، ۶ و ۱۰
 
-      // ==================== 1. CATALOG INDEXING ====================
-      if (!window.TNB_CATALOG) {
-        document.getElementById('appMain').innerHTML =
-          '<div class="card empty-state"><div class="empty-icon">⚠️</div><h3>فایل فهرست (catalog.js) بارگذاری نشد</h3><p class="muted">مطمئن شوید فایل catalog.js کنار index.html قرار دارد.</p></div>';
-        return;
-      }
-      const CAT = window.TNB_CATALOG;
-      const BAB_MAP = {};
-      CAT.babs.forEach(b => BAB_MAP[b.id] = b);
-
-      const ITEM_MAP = {};
-      const ALL_UNITS = []; // کل ۱۶۸۷ واحد اتمی (صفحه–اثر)
-      const UNIT_MAP = {};
-      const PAGE_UNIT_COUNT = {};
-      const EMPTY_SET = new Set(CAT.emptyPages);
-
-      CAT.items.forEach((item, itemIdx) => {
-        item._idx = itemIdx;
-        item._bab = BAB_MAP[item.bab];
-        item._kindFa = item.kindFa || item._bab.kindFa;
-        item._shortLabel = `${item._kindFa} ${toFa(item.n)}`;
-        item._pageCount = item.e - item.s + 1;
-        item._searchNorm = normalizeAr(`${item._shortLabel} ${item.title} ${item.id} ${item.s} ${item.e}`);
-        item._unitIds = [];
-        ITEM_MAP[item.id] = item;
-
-        for (let p = item.s; p <= item.e; p++) {
-          PAGE_UNIT_COUNT[p] = (PAGE_UNIT_COUNT[p] || 0) + 1;
-        }
-      });
-
-      let globalSeq = 0;
-      CAT.items.forEach((item) => {
-        const totalParts = item.e - item.s + 1;
-        for (let p = item.s; p <= item.e; p++) {
-          const uid = `${p}|${item.id}`;
-          const uMeta = {
-            uid,
-            seq: globalSeq++,
-            page: p,
-            itemId: item.id,
-            bab: item.bab,
-            partIndex: p - item.s + 1,
-            totalParts,
-            isSharedPage: PAGE_UNIT_COUNT[p] > 1,
-            item
-          };
-          ALL_UNITS.push(uMeta);
-          UNIT_MAP[uid] = uMeta;
-          item._unitIds.push(uid);
-        }
-      });
-
-      // ==================== 2. PERSIAN & JALALI UTILS ====================
+      // ==================== 1. PERSIAN & JALALI UTILS ====================
       const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
       const J_MONTHS = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
       const FA_WEEKDAYS = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
@@ -690,6 +638,59 @@
         const { jy, jm, jd } = g2j(y, m, d);
         return `${jy}-${String(jm).padStart(2,'0')}-${String(jd).padStart(2,'0')}`;
       }
+
+      // ==================== 2. CATALOG INDEXING ====================
+      if (!window.TNB_CATALOG) {
+        document.getElementById('appMain').innerHTML =
+          '<div class="card empty-state"><div class="empty-icon">⚠️</div><h3>فایل فهرست (catalog.js) بارگذاری نشد</h3><p class="muted">مطمئن شوید فایل catalog.js کنار index.html قرار دارد.</p></div>';
+        return;
+      }
+      const CAT = window.TNB_CATALOG;
+      const BAB_MAP = {};
+      CAT.babs.forEach(b => BAB_MAP[b.id] = b);
+
+      const ITEM_MAP = {};
+      const ALL_UNITS = []; // کل ۱۶۸۷ واحد اتمی (صفحه–اثر)
+      const UNIT_MAP = {};
+      const PAGE_UNIT_COUNT = {};
+      const EMPTY_SET = new Set(CAT.emptyPages);
+
+      CAT.items.forEach((item, itemIdx) => {
+        item._idx = itemIdx;
+        item._bab = BAB_MAP[item.bab];
+        item._kindFa = item.kindFa || item._bab.kindFa;
+        item._shortLabel = `${item._kindFa} ${toFa(item.n)}`;
+        item._pageCount = item.e - item.s + 1;
+        item._searchNorm = normalizeAr(`${item._shortLabel} ${item.title} ${item.id} ${item.s} ${item.e}`);
+        item._unitIds = [];
+        ITEM_MAP[item.id] = item;
+
+        for (let p = item.s; p <= item.e; p++) {
+          PAGE_UNIT_COUNT[p] = (PAGE_UNIT_COUNT[p] || 0) + 1;
+        }
+      });
+
+      let globalSeq = 0;
+      CAT.items.forEach((item) => {
+        const totalParts = item.e - item.s + 1;
+        for (let p = item.s; p <= item.e; p++) {
+          const uid = `${p}|${item.id}`;
+          const uMeta = {
+            uid,
+            seq: globalSeq++,
+            page: p,
+            itemId: item.id,
+            bab: item.bab,
+            partIndex: p - item.s + 1,
+            totalParts,
+            isSharedPage: PAGE_UNIT_COUNT[p] > 1,
+            item
+          };
+          ALL_UNITS.push(uMeta);
+          UNIT_MAP[uid] = uMeta;
+          item._unitIds.push(uid);
+        }
+      });
 
       // ==================== 3. STATE & MIGRATION ====================
       function defaultState() {
@@ -1690,7 +1691,7 @@
             </div>
             <div id="rangePreviewBox" class="card-soft mt-8">${getRangePreviewHtml()}</div>
             <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:8px;cursor:pointer">
-              <input type="checkbox" ${rangeSkipActive ? 'checked' : ''} onchange="rangeSkipActive=this.checked" />
+              <input type="checkbox" ${rangeSkipActive ? 'checked' : ''} onchange="setRangeSkipActive(this.checked)" />
               <span>واحدهایی که از قبل در چرخه هستند تغییر نکنند</span>
             </label>
             <div class="row mt-8">
@@ -1765,6 +1766,7 @@
           </div>`;
       }
 
+      window.setRangeSkipActive = function(v) { rangeSkipActive = !!v; };
       window.updateRangeInput = function(which, val) {
         if (which === 'from') rangeFrom = val;
         else rangeTo = val;
@@ -1916,12 +1918,12 @@
               <button class="btn btn-sm btn-soft" onclick="toggleTheme()">${st.theme === 'dark' ? 'حالت شب فعال ☾' : 'حالت روز فعال ☀'}</button>
             </div>
             <div class="mt-12">
-              <label class="field-lbl">اندازه قلم عربی: ${toFa(st.arabicFontSize)} پیکسل</label>
-              <input type="range" min="16" max="30" step="1" value="${st.arabicFontSize}" oninput="updateSetting('arabicFontSize', Number(this.value))" />
+              <label class="field-lbl">اندازه قلم عربی: <span id="lblArSize">${toFa(st.arabicFontSize)}</span> پیکسل</label>
+              <input type="range" min="16" max="30" step="1" value="${st.arabicFontSize}" oninput="updateTypoSetting('arabicFontSize', Number(this.value))" />
             </div>
             <div class="mt-8">
-              <label class="field-lbl">فاصله خطوط (برای تداخل‌نداشتن اعراب در اندروید): ${toFa(st.arabicLineHeight)}</label>
-              <input type="range" min="1.7" max="2.7" step="0.05" value="${st.arabicLineHeight}" oninput="updateSetting('arabicLineHeight', Number(this.value))" />
+              <label class="field-lbl">فاصله خطوط (برای تداخل‌نداشتن اعراب در اندروید): <span id="lblArLh">${toFa(st.arabicLineHeight)}</span></label>
+              <input type="range" min="1.7" max="2.7" step="0.05" value="${st.arabicLineHeight}" oninput="updateTypoSetting('arabicLineHeight', Number(this.value))" />
             </div>
             <div class="card-soft mt-8 ar ar-body" style="text-align:center">
               ${formatArabicHtml('الْحَمْدُ لِلّٰهِ الَّذِي لَا يَمُوتُ وَلَا تَنْقَضِي عَجَائِبُهُ // لِأَنَّهُ ﴿ كُلَّ يَوْمٍ هُوَ فِي شَأْنٍ ﴾')}
@@ -2011,6 +2013,14 @@
         saveState();
         applyThemeAndTypography();
         render();
+      };
+
+      window.updateTypoSetting = function(k, v) {
+        state.settings[k] = v;
+        saveState();
+        applyThemeAndTypography();
+        const el = document.getElementById(k === 'arabicFontSize' ? 'lblArSize' : 'lblArLh');
+        if (el) el.textContent = toFa(v);
       };
 
       // ==================== 9. BACKUP & RESTORE (3 METHODS) ====================
@@ -2177,6 +2187,12 @@
       // ==================== INIT ====================
       applyThemeAndTypography();
       render();
+      } catch (err) {
+        var m = document.getElementById('appMain');
+        if (m) {
+          m.innerHTML = '<div class="card empty-state"><div class="empty-icon">⚠️</div><h3>خطای اجرای برنامه</h3><p class="muted mono" style="word-break:break-word">' + String(err && err.message || err) + '</p></div>';
+        }
+      }
     })();
   </script>
 </body>
