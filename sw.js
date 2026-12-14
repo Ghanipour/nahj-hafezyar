@@ -1,6 +1,6 @@
 // سرویس‌ورکر حافظ‌یار تمام نهج‌البلاغه
 // برای اعمال فوری تغییرات پس از ویرایش فایل‌ها در GitHub، فقط عدد نسخه زیر را تغییر دهید:
-const CACHE_VERSION = 'hafezyar-tnb-v1.0.1';
+const CACHE_VERSION = 'hafezyar-tnb-v1.1.0';
 
 const CORE_ASSETS = [
   './',

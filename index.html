@@ -31,6 +31,8 @@
       --lvl2-soft: #e1f5f2;
       --lvl3: #15803d;
       --lvl3-soft: #e4f7ea;
+      --wait: #6d28d9;
+      --wait-soft: #f3e8ff;
       --btn-good: #15803d;
       --btn-good-bg: #e7f6ec;
       --btn-med: #b45309;
@@ -64,6 +66,8 @@
       --lvl2-soft: #133633;
       --lvl3: #4ade80;
       --lvl3-soft: #153622;
+      --wait: #c4b5fd;
+      --wait-soft: #2e1f47;
       --btn-good: #4ade80;
       --btn-good-bg: #153522;
       --btn-med: #fbbf24;
@@ -92,15 +96,8 @@
       white-space: pre-wrap;
       word-spacing: 1px;
     }
-    .quran-quote {
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .waqf-mark {
-      color: var(--gold);
-      font-weight: 700;
-      padding: 0 3px;
-    }
+    .quran-quote { color: var(--primary); font-weight: 600; }
+    .waqf-mark { color: var(--gold); font-weight: 700; padding: 0 3px; }
 
     /* Top Header */
     .topbar {
@@ -192,6 +189,8 @@
       white-space: nowrap;
     }
     .pill-page { background: var(--gold-soft); color: var(--gold); }
+    .pill-chunk { background: var(--lvl1-soft); color: var(--lvl1); border: 1px solid rgba(14,116,144,0.22); }
+    .pill-wait { background: var(--wait-soft); color: var(--wait); }
     .pill-shared { background: #f3e8ff; color: #7e22ce; }
     [data-theme="dark"] .pill-shared { background: #331f47; color: #d8b4fe; }
     .pill-l0 { background: var(--surface-3); color: var(--text-muted); }
@@ -231,6 +230,7 @@
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; }
     .btn-gold { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
+    .btn-wait { background: var(--wait-soft); color: var(--wait); border-color: transparent; }
     .btn-danger { background: var(--btn-slip-bg); color: var(--btn-slip); border-color: transparent; }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
@@ -266,11 +266,21 @@
     .rev-card.lvl-1 { border-right-color: var(--lvl1); }
     .rev-card.lvl-2 { border-right-color: var(--lvl2); }
     .rev-card.lvl-3 { border-right-color: var(--lvl3); }
+    .rev-card.lvl-wait { border-right-color: var(--wait); }
     .rev-title {
       font-size: 15.5px; font-weight: 700; margin: 8px 0 4px; line-height: 1.75;
     }
     .rev-meta {
       font-size: 12px; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .chunk-status-bar {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin: 7px 0;
+      font-size: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
     .bridge-box {
       font-size: 12.5px; color: var(--text-muted);
@@ -321,7 +331,7 @@
     }
     .rate-btn:active { transform: scale(0.96); }
     .rate-btn .r-main { font-size: 13px; font-weight: 800; }
-    .rate-btn .r-sub { font-size: 10.5px; font-weight: 600; opacity: 0.9; text-align: center; }
+    .rate-btn .r-sub { font-size: 10.5px; font-weight: 600; opacity: 0.9; text-align: center; line-height: 1.3; }
     .rate-good { background: var(--btn-good-bg); color: var(--btn-good); border-color: rgba(21,128,61,0.2); }
     .rate-med { background: var(--btn-med-bg); color: var(--btn-med); border-color: rgba(180,83,9,0.2); }
     .rate-slip { background: var(--btn-slip-bg); color: var(--btn-slip); border-color: rgba(185,74,62,0.2); }
@@ -435,7 +445,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-sheet {
       background: var(--surface); color: var(--text);
-      width: 100%; max-width: 720px; max-height: 88vh;
+      width: 100%; max-width: 720px; max-height: 90vh;
       border-radius: 20px 20px 0 0;
       display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 -6px 28px rgba(0,0,0,0.28);
@@ -453,6 +463,12 @@
       padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px;
       margin-bottom: 7px; background: var(--surface-2);
     }
+    .chunk-row {
+      padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 7px; background: var(--surface-2);
+      border-right: 3px solid var(--lvl1);
+    }
+    .chunk-row.stab { border-right-color: var(--wait); }
     .lvl-btns { display: flex; gap: 4px; flex-shrink: 0; }
     .lvl-mini {
       border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
@@ -464,14 +480,13 @@
     .lvl-mini.sel-2 { background: var(--lvl2); color: #fff; border-color: var(--lvl2); }
     .lvl-mini.sel-3 { background: var(--lvl3); color: #fff; border-color: var(--lvl3); }
 
-    .empty-state {
-      text-align: center; padding: 28px 16px;
-    }
+    .empty-state { text-align: center; padding: 28px 16px; }
     .empty-icon { font-size: 38px; margin-bottom: 8px; }
     .muted { color: var(--text-muted); font-size: 13px; }
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .divider { height: 1px; background: var(--border); margin: 12px 0; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; direction: ltr; text-align: left; }
   </style>
@@ -531,10 +546,12 @@
       'use strict';
       try {
 
-      const APP_VERSION = '1.0.1';
-      const SCHEMA_VERSION = 1;
+      const APP_VERSION = '1.1.0';
+      const SCHEMA_VERSION = 2;
       const STORAGE_KEY = 'hafezyar_tnb_state_v1';
       const LADDER_INTERVALS = [0, 1, 2, 3, 4]; // روزهای ۰، ۱، ۳، ۶ و ۱۰
+      const MERGE_INTEGRATION_DAYS = 5; // دوره آغازین آزمون یکپارچگی کل صفحه پس از ادغام
+      const STABILIZED_WAIT_DAYS = 10; // دوره یادآوری آرام قطعات تثبیت‌شده در انتظار تکمیل صفحه
 
       // ==================== 1. PERSIAN & JALALI UTILS ====================
       const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
@@ -572,7 +589,6 @@
         return h;
       }
 
-      // تبدیل دقیق میلادی به شمسی (الگوریتم استاندارد بدون کتابخانه خارجی)
       function g2j(gy, gm, gd) {
         const g_d_m = [0,31,59,90,120,151,181,212,243,273,304,334];
         let gy2 = (gm > 2) ? (gy + 1) : gy;
@@ -692,7 +708,7 @@
         }
       });
 
-      // ==================== 3. STATE & MIGRATION ====================
+      // ==================== 3. STATE & MIGRATION (v1 -> v2) ====================
       function defaultState() {
         return {
           schemaVersion: SCHEMA_VERSION,
@@ -725,7 +741,25 @@
           units: (raw.units && typeof raw.units === 'object') ? raw.units : {},
           dailyLog: (raw.dailyLog && typeof raw.dailyLog === 'object') ? raw.dailyLog : {}
         };
-        // آینده‌نگر: اینجا در نسخه‌های بعدی تبدیل schemaVersion انجام می‌شود
+        // ارتقای ایمن ساختار واحدها از نسخه ۱ به ۲ (بدون دست‌کاری داده‌های قبلی)
+        Object.keys(s.units).forEach(uid => {
+          const u = s.units[uid];
+          if (!u || typeof u !== 'object') return;
+          if (!Array.isArray(u.chunks)) u.chunks = [];
+          if (typeof u.chunksComplete !== 'boolean') u.chunksComplete = false;
+          u.chunks.forEach((c, idx) => {
+            if (!c.cid) c.cid = 'c' + (idx + 1);
+            if (c.status !== 'stabilized') c.status = 'ladder';
+            if (typeof c.ladderStep !== 'number') c.ladderStep = 0;
+            if (typeof c.intervalDays !== 'number') c.intervalDays = 0;
+            if (typeof c.reviewCount !== 'number') c.reviewCount = 0;
+            if (typeof c.slipCount !== 'number') c.slipCount = 0;
+            if (typeof c.includeTitle !== 'boolean') c.includeTitle = false;
+          });
+          if (u.chunks.length > 0 && u.level < 1) {
+            u.level = 1;
+          }
+        });
         return s;
       }
 
@@ -745,7 +779,6 @@
         }
       }
 
-      // پشته Undo در حافظه
       const undoStack = [];
       function pushUndo(label) {
         undoStack.push({
@@ -771,10 +804,38 @@
         showToast(`بازگشت انجام شد (${prev.label})`, false);
       };
 
-      // ==================== 4. ALGORITHM (HAFEZYAR CORE) ====================
-      function getUnitData(uid) {
-        return state.units[uid] || null;
+      // ==================== 4. CHUNK & ALGORITHM HELPERS ====================
+      function defaultTotalLinesFor(meta) {
+        return meta.partIndex === 1 ? 11 : 19;
       }
+
+      function hasActiveChunks(u) {
+        return !!(u && Array.isArray(u.chunks) && u.chunks.length > 0);
+      }
+
+      function formatChunkLabel(c) {
+        const from = Number(c.fromLine) || 0;
+        const to = Number(c.toLine) || 0;
+        let linePart = '';
+        if (from > 0 && to > 0) {
+          linePart = from === to ? `خط ${toFa(from)}` : `خط ${toFa(from)} تا ${toFa(to)}`;
+        }
+        if (c.includeTitle && linePart) return `عنوان + ${linePart}`;
+        if (c.includeTitle) return 'عنوان اثر';
+        return linePart || 'قطعه';
+      }
+
+      function getChunkStatsForUnit(u, meta) {
+        const chunks = (u && u.chunks) || [];
+        const total = chunks.length;
+        const stabilized = chunks.filter(c => c.status === 'stabilized').length;
+        const ladder = total - stabilized;
+        const maxLine = chunks.reduce((mx, c) => Math.max(mx, Number(c.toLine) || 0), 0);
+        const totalLines = (u && u.totalLines) || defaultTotalLinesFor(meta);
+        const complete = !!(u && u.chunksComplete);
+        return { total, stabilized, ladder, maxLine, totalLines, complete };
+      }
+
       function ensureUnitData(uid) {
         if (!state.units[uid]) {
           state.units[uid] = {
@@ -791,18 +852,63 @@
             bridge: '',
             arabicText: '',
             translation: '',
-            readingTraps: ''
+            readingTraps: '',
+            totalLines: 0,
+            chunksComplete: false,
+            chunks: []
           };
         }
+        if (!Array.isArray(state.units[uid].chunks)) state.units[uid].chunks = [];
         return state.units[uid];
       }
+
       function pruneUnitIfEmpty(uid) {
         const u = state.units[uid];
         if (!u) return;
         const hasContent = (u.slipNote || u.stationTitle || u.miftah || u.bridge || u.arabicText || u.translation || u.readingTraps);
-        if (u.level === 0 && !hasContent && (u.reviewCount || 0) === 0) {
+        if (u.level === 0 && !hasActiveChunks(u) && !hasContent && (u.reviewCount || 0) === 0) {
           delete state.units[uid];
         }
+      }
+
+      function isReadyForAutoMerge(u, aboutToStabilizeCid = null) {
+        if (!hasActiveChunks(u) || !u.chunksComplete) return false;
+        return u.chunks.every(c => c.status === 'stabilized' || c.cid === aboutToStabilizeCid);
+      }
+
+      function mergeUnitChunks(uid, today) {
+        const u = state.units[uid];
+        if (!u || !hasActiveChunks(u)) return false;
+
+        // تجمیع یادداشت‌های لغزش قطعات با برچسب شماره خط
+        const chunkNotes = u.chunks
+          .filter(c => c.slipNote && c.slipNote.trim())
+          .map(c => `[${formatChunkLabel(c)}] ${c.slipNote.trim()}`);
+        if (chunkNotes.length) {
+          const existing = (u.slipNote || '').trim();
+          const mergedNote = existing ? (existing + ' | ' + chunkNotes.join(' | ')) : chunkNotes.join(' | ');
+          u.slipNote = mergedNote;
+        }
+        // انتقال مفتاح قطعه اول اگر صفحه مفتاح ندارد
+        if (!u.miftah) {
+          const firstWithMiftah = u.chunks.find(c => c.miftah && c.miftah.trim());
+          if (firstWithMiftah) u.miftah = firstWithMiftah.miftah.trim();
+        }
+        // انتقال آمار مرور و لغزش قطعات به صفحه تا هیچ آماری گم نشود
+        u.chunks.forEach(c => {
+          u.reviewCount = (u.reviewCount || 0) + (c.reviewCount || 0);
+          u.slipCount = (u.slipCount || 0) + (c.slipCount || 0);
+        });
+
+        // ارتقا به سطح ۲ با دوره ۵ روزه «آزمون یکپارچگی کل صفحه»
+        u.level = 2;
+        u.ladderStep = 0;
+        u.intervalDays = MERGE_INTEGRATION_DAYS;
+        u.lastReviewed = today;
+        u.mergedAt = today;
+        u.chunks = [];
+        u.chunksComplete = false;
+        return true;
       }
 
       function computeNextState(u, rating) {
@@ -832,7 +938,6 @@
               hint: `تکرار پله (${toFa(nextInt)} روز)`
             };
           }
-          // slip
           const backStep = Math.max(0, step - 1);
           return {
             level: 1, ladderStep: backStep, intervalDays: 1,
@@ -865,7 +970,6 @@
               hint: `تثبیت (${toFa(nextInt)} روز)`
             };
           }
-          // slip
           return {
             level: 2, ladderStep: 0, intervalDays: 3,
             hint: 'ترمیم (۳ روز بعد)'
@@ -887,24 +991,85 @@
             hint: `تثبیت (${toFa(nextInt)} روز)`
           };
         }
-        // slip -> بازگشت به سطح ۲ با دوره ۵ روزه
         return {
           level: 2, ladderStep: 0, intervalDays: 5,
           hint: 'بازگشت به فعال (۵ روز)'
         };
       }
 
-      function getDueInfo(uid, today) {
-        const u = state.units[uid];
-        if (!u || !u.level || u.level <= 0) return null;
-        if (!u.lastReviewed) {
+      function computeNextChunkState(u, c, rating) {
+        if (c.status === 'stabilized') {
+          if (rating === 'good') {
+            if (isReadyForAutoMerge(u, c.cid)) {
+              return {
+                willMerge: true, status: 'stabilized', ladderStep: 4, intervalDays: MERGE_INTEGRATION_DAYS,
+                hint: `ادغام صفحه (${toFa(MERGE_INTEGRATION_DAYS)} روز)`
+              };
+            }
+            return {
+              willMerge: false, status: 'stabilized', ladderStep: 4, intervalDays: STABILIZED_WAIT_DAYS,
+              hint: `انتظار آرام (${toFa(STABILIZED_WAIT_DAYS)} روز)`
+            };
+          }
+          if (rating === 'medium') {
+            return {
+              willMerge: false, status: 'stabilized', ladderStep: 4, intervalDays: 5,
+              hint: 'یادآوری نزدیک (۵ روز)'
+            };
+          }
+          // لغزش در وضعیت تثبیت‌شده -> لغو موقت تثبیت و بازگشت به ترمیم پله ۴ (فردا)
+          return {
+            willMerge: false, status: 'ladder', ladderStep: 3, intervalDays: 1,
+            hint: 'لغو تثبیت • ترمیم فردا'
+          };
+        }
+
+        // status === 'ladder' (نردبان ۵ پله‌ای قطعه)
+        const step = c.ladderStep || 0;
+        if (rating === 'good') {
+          if (step < 4) {
+            const nextStep = step + 1;
+            const nextInt = LADDER_INTERVALS[nextStep];
+            return {
+              willMerge: false, status: 'ladder', ladderStep: nextStep, intervalDays: nextInt,
+              hint: `پله ${toFa(nextStep + 1)}/۵ (${toFa(nextInt)} روز بعد)`
+            };
+          }
+          // عبور از پله ۵
+          if (isReadyForAutoMerge(u, c.cid)) {
+            return {
+              willMerge: true, status: 'stabilized', ladderStep: 4, intervalDays: MERGE_INTEGRATION_DAYS,
+              hint: `تکمیل و ادغام (${toFa(MERGE_INTEGRATION_DAYS)} روز)`
+            };
+          }
+          return {
+            willMerge: false, status: 'stabilized', ladderStep: 4, intervalDays: STABILIZED_WAIT_DAYS,
+            hint: `تثبیت • انتظار (${toFa(STABILIZED_WAIT_DAYS)} روز)`
+          };
+        }
+        if (rating === 'medium') {
+          const nextInt = Math.max(1, LADDER_INTERVALS[step]);
+          return {
+            willMerge: false, status: 'ladder', ladderStep: step, intervalDays: nextInt,
+            hint: `تکرار پله (${toFa(nextInt)} روز)`
+          };
+        }
+        const backStep = Math.max(0, step - 1);
+        return {
+          willMerge: false, status: 'ladder', ladderStep: backStep, intervalDays: 1,
+          hint: 'ترمیم (فردا)'
+        };
+      }
+
+      function getDueInfoForRecord(rec, today) {
+        if (!rec.lastReviewed) {
           return { due: true, daysElapsed: 0, urgency: 1.0, isNew: true };
         }
-        if (u.lastReviewed === today) {
+        if (rec.lastReviewed === today) {
           return { due: false, daysElapsed: 0, urgency: 0, isNew: false };
         }
-        const elapsed = Math.max(0, daysBetween(u.lastReviewed, today));
-        const target = Math.max(1, u.intervalDays || 1);
+        const elapsed = Math.max(0, daysBetween(rec.lastReviewed, today));
+        const target = Math.max(1, rec.intervalDays || 1);
         const due = elapsed >= target;
         const urgency = elapsed / target;
         return { due, daysElapsed: elapsed, urgency, isNew: false };
@@ -918,14 +1083,33 @@
 
         ALL_UNITS.forEach((meta) => {
           const u = state.units[meta.uid];
-          if (!u || u.level <= 0) return;
+          if (!u) return;
           if (st.filterBab !== 'ALL' && meta.bab !== st.filterBab) return;
+
+          if (hasActiveChunks(u)) {
+            // حالت قطعه‌بندی سطری روی این صفحه فعال است
+            if (st.filterLevel !== 'ALL' && st.filterLevel !== '1') return;
+            u.chunks.forEach((c, cIdx) => {
+              const info = getDueInfoForRecord(c, today);
+              if (!info || !info.due) return;
+              const entry = {
+                kind: 'chunk',
+                key: `${meta.uid}#${c.cid}`,
+                meta, u, chunk: c, chunkIdx: cIdx, info
+              };
+              if (c.status === 'stabilized') farAll.push(entry);
+              else nearAll.push(entry);
+            });
+            return;
+          }
+
+          if (!u.level || u.level <= 0) return;
           if (st.filterLevel !== 'ALL' && String(u.level) !== st.filterLevel) return;
 
-          const info = getDueInfo(meta.uid, today);
+          const info = getDueInfoForRecord(u, today);
           if (!info || !info.due) return;
 
-          const entry = { meta, u, info };
+          const entry = { kind: 'unit', key: meta.uid, meta, u, info };
           if (u.level === 1) nearAll.push(entry);
           else farAll.push(entry);
         });
@@ -934,7 +1118,10 @@
           if (st.sortMode === 'urgency') {
             if (b.info.urgency !== a.info.urgency) return b.info.urgency - a.info.urgency;
           }
-          return a.meta.seq - b.meta.seq;
+          if (a.meta.seq !== b.meta.seq) return a.meta.seq - b.meta.seq;
+          const af = a.kind === 'chunk' ? (a.chunk.fromLine || 0) : 0;
+          const bf = b.kind === 'chunk' ? (b.chunk.fromLine || 0) : 0;
+          return af - bf;
         };
         nearAll.sort(sorter);
         farAll.sort(sorter);
@@ -968,7 +1155,6 @@
       const openDrawers = new Set();
       const hiddenMiftahs = new Set();
 
-      // وضعیت فیلترهای کتابخانه
       let libBab = 'ALL';
       let libStatus = 'ALL';
       let libQuery = '';
@@ -1012,7 +1198,7 @@
         uBtn.style.display = (allowUndo && undoStack.length) ? 'inline-block' : 'none';
         bar.classList.add('show');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => bar.classList.remove('show'), allowUndo ? 7500 : 3500);
+        toastTimer = setTimeout(() => bar.classList.remove('show'), allowUndo ? 8000 : 3500);
       }
 
       function openModal(title, bodyHtml) {
@@ -1024,7 +1210,7 @@
         document.getElementById('modalBackdrop').classList.remove('open');
       };
 
-      // ==================== 6. CORE ACTIONS ====================
+      // ==================== 6. CORE ACTIONS (UNITS & CHUNKS) ====================
       window.rateUnit = function(uid, rating) {
         const meta = UNIT_MAP[uid];
         const u = state.units[uid];
@@ -1041,9 +1227,7 @@
         u.reviewCount = (u.reviewCount || 0) + 1;
         if (rating === 'slip') u.slipCount = (u.slipCount || 0) + 1;
 
-        if (!state.dailyLog[today]) {
-          state.dailyLog[today] = { count: 0, good: 0, medium: 0, slip: 0 };
-        }
+        if (!state.dailyLog[today]) state.dailyLog[today] = { count: 0, good: 0, medium: 0, slip: 0 };
         state.dailyLog[today].count += 1;
         state.dailyLog[today][rating] = (state.dailyLog[today][rating] || 0) + 1;
 
@@ -1053,6 +1237,43 @@
         showToast(`ص ${toFa(meta.page)} (${meta.item._shortLabel}): ${next.hint}`, true);
       };
 
+      window.rateChunk = function(uid, cid, rating) {
+        const meta = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!meta || !u || !hasActiveChunks(u)) return;
+        const c = u.chunks.find(x => x.cid === cid);
+        if (!c) return;
+
+        const cLbl = formatChunkLabel(c);
+        pushUndo(`ثبت مرور ص ${toFa(meta.page)} (${cLbl})`);
+        const next = computeNextChunkState(u, c, rating);
+        const today = todayStr();
+
+        c.status = next.status;
+        c.ladderStep = next.ladderStep;
+        c.intervalDays = next.intervalDays;
+        c.lastReviewed = today;
+        c.reviewCount = (c.reviewCount || 0) + 1;
+        if (rating === 'slip') c.slipCount = (c.slipCount || 0) + 1;
+
+        if (!state.dailyLog[today]) state.dailyLog[today] = { count: 0, good: 0, medium: 0, slip: 0 };
+        state.dailyLog[today].count += 1;
+        state.dailyLog[today][rating] = (state.dailyLog[today][rating] || 0) + 1;
+
+        const key = `${uid}#${cid}`;
+        openDrawers.delete(key);
+
+        let toastMsg = `ص ${toFa(meta.page)} (${cLbl}): ${next.hint}`;
+        if (next.willMerge) {
+          mergeUnitChunks(uid, today);
+          toastMsg = `تبریک! همه قطعات ص ${toFa(meta.page)} تثبیت و به صفحه کامل ادغام شدند (آزمون یکپارچگی ${toFa(MERGE_INTEGRATION_DAYS)} روز بعد).`;
+        }
+
+        saveState();
+        render();
+        showToast(toastMsg, true);
+      };
+
       window.setUnitLevel = function(uid, targetLvl, silent = false) {
         const meta = UNIT_MAP[uid];
         if (!meta) return;
@@ -1060,6 +1281,10 @@
 
         const u = ensureUnitData(uid);
         u.level = targetLvl;
+        // تغییر مستقیم سطح کل صفحه، حالت قطعه‌ای را جمع می‌کند
+        u.chunks = [];
+        u.chunksComplete = false;
+
         if (targetLvl === 0) {
           u.ladderStep = 0;
           u.intervalDays = 0;
@@ -1067,7 +1292,7 @@
         } else if (targetLvl === 1) {
           u.ladderStep = 0;
           u.intervalDays = 0;
-          u.lastReviewed = null; // آماده مرور امروز (روز ۰ نردبان)
+          u.lastReviewed = null;
           u.addedAt = todayStr();
         } else if (targetLvl === 2) {
           u.ladderStep = 0;
@@ -1098,6 +1323,23 @@
         setUnitLevel(nextUid, 1);
       };
 
+      window.startChunkedItem = function(itemId) {
+        const item = ITEM_MAP[itemId];
+        if (!item) return;
+        // اول سراغ برگ قطعه‌ایِ ناتمام برو؛ وگرنه اولین برگ شروع‌نشده
+        let targetUid = item._unitIds.find(uid => {
+          const u = state.units[uid];
+          return u && hasActiveChunks(u) && !u.chunksComplete;
+        });
+        if (!targetUid) {
+          targetUid = item._unitIds.find(uid => !state.units[uid] || state.units[uid].level === 0);
+        }
+        if (!targetUid) {
+          targetUid = item._unitIds[0];
+        }
+        openPageChunksModal(targetUid);
+      };
+
       window.applyRangeBatch = function(targetLvl) {
         const f = parseInt(toEn(rangeFrom), 10);
         const t = parseInt(toEn(rangeTo || rangeFrom), 10);
@@ -1123,30 +1365,295 @@
         showToast(`${toFa(changed)} واحد (از ص ${toFa(f)} تا ${toFa(t)}) به‌روزرسانی شد.`, true);
       };
 
-      window.toggleDrawer = function(uid) {
-        if (openDrawers.has(uid)) openDrawers.delete(uid);
-        else openDrawers.add(uid);
+      window.toggleDrawer = function(key) {
+        if (openDrawers.has(key)) openDrawers.delete(key);
+        else openDrawers.add(key);
         render();
       };
 
-      window.toggleMiftahMask = function(uid) {
-        if (hiddenMiftahs.has(uid)) hiddenMiftahs.delete(uid);
-        else hiddenMiftahs.add(uid);
+      window.toggleMiftahMask = function(key) {
+        if (hiddenMiftahs.has(key)) hiddenMiftahs.delete(key);
+        else hiddenMiftahs.add(key);
         render();
       };
 
-      window.saveQuickNote = function(uid) {
-        const el = document.getElementById('qnote_' + uid.replace('|','_'));
+      window.saveQuickNote = function(uid, cid = '') {
+        const safeId = (cid ? `${uid}_${cid}` : uid).replace(/[|#]/g, '_');
+        const el = document.getElementById('qnote_' + safeId);
         if (!el) return;
         const u = ensureUnitData(uid);
-        u.slipNote = el.value.trim();
+        if (cid && hasActiveChunks(u)) {
+          const c = u.chunks.find(x => x.cid === cid);
+          if (c) c.slipNote = el.value.trim();
+        } else {
+          u.slipNote = el.value.trim();
+        }
         pruneUnitIfEmpty(uid);
         saveState();
         showToast('یادداشت لغزش ذخیره شد.');
         render();
       };
 
-      // ==================== 7. MODALS (ITEM PAGES, EDIT CONTENT, JSON IMPORT, BAB MAP) ====================
+      // ==================== 7. PAGE CHUNKS MODAL (سطری ۳-۴ خطی) ====================
+      window.openPageChunksModal = function(uid) {
+        const m = UNIT_MAP[uid];
+        if (!m) return;
+        const u = state.units[uid] || null;
+        const st = getChunkStatsForUnit(u, m);
+        const chunks = (u && u.chunks) || [];
+        const isWholeFar = u && !hasActiveChunks(u) && u.level >= 2;
+
+        // محاسبه پیش‌فرض هوشمند برای قطعه بعدی
+        const defTotal = st.totalLines;
+        const nextFrom = chunks.length === 0 ? 1 : Math.min(defTotal, st.maxLine + 1);
+        const nextTo = Math.min(defTotal, nextFrom + 3);
+        const titleAlreadyCovered = chunks.some(c => c.includeTitle);
+        const defIncludeTitle = (m.partIndex === 1 && !titleAlreadyCovered && chunks.length === 0);
+        const defIsLast = (nextTo >= defTotal);
+
+        const covPct = defTotal > 0 ? Math.min(100, Math.round((st.maxLine / defTotal) * 100)) : 0;
+        const allStab = chunks.length > 0 && st.stabilized === st.total;
+
+        let chunksHtml = '';
+        if (chunks.length > 0) {
+          chunksHtml = chunks.map(c => {
+            const isStab = c.status === 'stabilized';
+            const badge = isStab
+              ? `<span class="pill pill-wait">تثبیت‌شده ✓ (انتظار ${toFa(c.intervalDays || STABILIZED_WAIT_DAYS)} روزه)</span>`
+              : `<span class="pill pill-l1">نردبان پله ${toFa((c.ladderStep || 0) + 1)} از ۵</span>`;
+            return `
+              <div class="chunk-row ${isStab ? 'stab' : ''}">
+                <div class="row-between">
+                  <div class="row" style="gap:5px">
+                    <strong>${formatChunkLabel(c)}</strong>
+                    ${badge}
+                  </div>
+                  <button class="btn btn-sm btn-danger" onclick="deleteChunk('${uid}','${c.cid}')" title="حذف این قطعه">حذف</button>
+                </div>
+                ${c.miftah ? `<div class="ar muted mt-8" style="font-size:14px">${escHtml(c.miftah)}</div>` : ''}
+                ${c.slipNote ? `<div class="note-strip mt-8"><strong>لغزش:</strong> ${escHtml(c.slipNote)}</div>` : ''}
+                <div class="muted" style="font-size:11.5px;margin-top:4px">
+                  مرورها: ${toFa(c.reviewCount || 0)} | آخرین مرور: ${c.lastReviewed ? formatShamsiShort(c.lastReviewed) : 'آماده مرور امروز'}
+                </div>
+              </div>`;
+          }).join('');
+        } else {
+          chunksHtml = '<div class="muted" style="font-size:12.5px;margin-bottom:10px">هنوز قطعه سطری برای این صفحه ثبت نشده است. از فرم پایین اولین بخش (مثلاً ۳ یا ۴ خط اول) را ثبت کنید.</div>';
+        }
+
+        const html = `
+          <div class="card-soft" style="margin-bottom:10px">
+            <div class="row-between">
+              <div class="row" style="gap:5px">
+                <span class="pill pill-page">صفحه ${toFa(m.page)}</span>
+                <span class="pill">${m.item._shortLabel} (برگ ${toFa(m.partIndex)} از ${toFa(m.totalParts)})</span>
+              </div>
+              <span class="muted" style="font-size:11.5px">سقف پیش‌فرض: ${toFa(defTotal)} خط</span>
+            </div>
+            <div class="ar mt-8" style="font-size:15px;font-weight:700;line-height:1.75">${escHtml(m.item.title)}</div>
+            ${chunks.length > 0 ? `
+              <div class="mt-8">
+                <div class="row-between" style="font-size:12px;margin-bottom:4px">
+                  <span>پوشش صفحه: <strong>${toFa(st.maxLine)} از ${toFa(defTotal)} خط</strong> (${st.complete ? 'پوشش کامل ✓' : 'در حال تکمیل'})</span>
+                  <span>تثبیت‌شده: <strong>${toFa(st.stabilized)} از ${toFa(st.total)} قطعه</strong></span>
+                </div>
+                <div class="prog-track"><div class="prog-fill" style="width:${covPct}%"></div></div>
+              </div>` : ''}
+          </div>
+
+          ${isWholeFar ? `
+            <div class="note-strip" style="margin-bottom:10px">
+              این صفحه هم‌اکنون به‌صورت <strong>صفحه کامل</strong> در سطح ${toFa(u.level)} قرار دارد. اگر قطعه سطری اضافه کنید، برای حفظ مجدد به حالت قطعه‌ای (سطح ۱) منتقل می‌شود.
+            </div>` : ''}
+
+          <div style="margin-bottom:10px">
+            <div style="font-weight:800;font-size:13.5px;margin-bottom:6px">قطعات ثبت‌شده این صفحه</div>
+            ${chunksHtml}
+            ${chunks.length > 0 ? `
+              <div class="card-soft mt-8">
+                <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer">
+                  <input type="checkbox" ${st.complete ? 'checked' : ''} onchange="togglePageChunksComplete('${uid}', this.checked)" />
+                  <span><strong>پوشش کل صفحه تمام شده است</strong> (پس از تثبیت آخرین قطعه، خودکار ادغام شود)</span>
+                </label>
+                ${allStab && st.complete ? `
+                  <button class="btn btn-primary btn-sm btn-block mt-8" onclick="manualMergeChunks('${uid}')">
+                    همه قطعات تثبیت شده‌اند — ادغام به صفحه کامل (آزمون ${toFa(MERGE_INTEGRATION_DAYS)} روزه)
+                  </button>` : ''}
+                ${!allStab && st.complete ? `
+                  <div class="muted mt-8" style="font-size:12px">
+                    پوشش صفحه کامل است؛ به‌محض عبور آخرین قطعه از پله ۵ نردبان، کل صفحه خودکار ادغام و با آزمون ${toFa(MERGE_INTEGRATION_DAYS)} روزه وارد سطح ۲ می‌شود.
+                  </div>` : ''}
+              </div>` : ''}
+          </div>
+
+          <div class="divider"></div>
+
+          <div>
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px">+ ثبت قطعه سطری جدید در نردبان</div>
+            <div class="grid-3">
+              <div>
+                <label class="field-lbl">از خط</label>
+                <input type="number" inputmode="numeric" id="ch_from" min="0" max="40" value="${nextFrom}" />
+              </div>
+              <div>
+                <label class="field-lbl">تا خط</label>
+                <input type="number" inputmode="numeric" id="ch_to" min="0" max="40" value="${nextTo}" oninput="syncLastChunkCheckbox()" />
+              </div>
+              <div>
+                <label class="field-lbl">کل خطوط صفحه</label>
+                <input type="number" inputmode="numeric" id="ch_total" min="1" max="40" value="${defTotal}" oninput="syncLastChunkCheckbox()" />
+              </div>
+            </div>
+            <div class="muted" style="font-size:11.5px;margin-top:4px">
+              (برگ اول هر اثر معمولاً ۱۱ خط و صفحات کامل ۱۹ خط است؛ در صورت وجود نسخه‌بدل‌های سبز یا کوتاه بودن برگ، عدد را دلخواه تغییر دهید. برای ثبت «فقط عنوان»، از خط و تا خط را ۰ بگذارید.)
+            </div>
+
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-top:9px;cursor:pointer">
+              <input type="checkbox" id="ch_title" ${defIncludeTitle ? 'checked' : ''} />
+              <span>شامل «عنوان اثر» در این قطعه</span>
+            </label>
+
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-top:6px;cursor:pointer">
+              <input type="checkbox" id="ch_last" ${defIsLast ? 'checked' : ''} />
+              <span>این آخرین قطعه این صفحه است (پوشش کل صفحه کامل می‌شود)</span>
+            </label>
+
+            <div class="mt-8">
+              <label class="field-lbl">مفتاح شروع قطعه (اختیاری)</label>
+              <input type="text" class="ar" id="ch_miftah" placeholder="دو سه کلمه شروع این قطعه..." />
+            </div>
+            <div class="mt-8">
+              <label class="field-lbl">یادداشت نقطه لغزش (اختیاری)</label>
+              <input type="text" id="ch_note" placeholder="نکته‌ای که باید هنگام مرور یادتان بماند..." />
+            </div>
+
+            <div class="row mt-12">
+              <button class="btn btn-primary" style="flex:1" onclick="addChunkToPage('${uid}')">ثبت قطعه در نردبان حفظ جدید</button>
+              <button class="btn" onclick="closeModal()">بستن</button>
+            </div>
+          </div>
+        `;
+        openModal(`قطعات سطری صفحه ${toFa(m.page)}`, html);
+      };
+
+      window.syncLastChunkCheckbox = function() {
+        const toEl = document.getElementById('ch_to');
+        const totEl = document.getElementById('ch_total');
+        const lastEl = document.getElementById('ch_last');
+        if (!toEl || !totEl || !lastEl) return;
+        const toV = parseInt(toEn(toEl.value), 10);
+        const totV = parseInt(toEn(totEl.value), 10);
+        if (!isNaN(toV) && !isNaN(totV) && totV > 0 && toV >= totV) {
+          lastEl.checked = true;
+        }
+      };
+
+      window.addChunkToPage = function(uid) {
+        const m = UNIT_MAP[uid];
+        if (!m) return;
+        const fromLine = parseInt(toEn(document.getElementById('ch_from').value), 10);
+        const toLine = parseInt(toEn(document.getElementById('ch_to').value), 10);
+        const totalLines = parseInt(toEn(document.getElementById('ch_total').value), 10);
+        const includeTitle = !!document.getElementById('ch_title').checked;
+        const isLast = !!document.getElementById('ch_last').checked;
+        const miftah = (document.getElementById('ch_miftah').value || '').trim();
+        const slipNote = (document.getElementById('ch_note').value || '').trim();
+
+        if (isNaN(fromLine) || isNaN(toLine) || fromLine < 0 || toLine < fromLine) {
+          showToast('شماره خط شروع و پایان معتبر نیست.');
+          return;
+        }
+        if (fromLine === 0 && toLine === 0 && !includeTitle) {
+          showToast('یا شماره خطوط را وارد کنید یا تیک «شامل عنوان اثر» را بزنید.');
+          return;
+        }
+
+        pushUndo(`افزودن قطعه به ص ${toFa(m.page)}`);
+        const u = ensureUnitData(uid);
+        u.level = 1;
+        u.totalLines = (!isNaN(totalLines) && totalLines > 0) ? totalLines : defaultTotalLinesFor(m);
+        if (isLast || (toLine > 0 && toLine >= u.totalLines)) {
+          u.chunksComplete = true;
+        }
+
+        const cid = 'c' + Date.now().toString(36).slice(-5) + '_' + (u.chunks.length + 1);
+        const newChunk = {
+          cid,
+          fromLine,
+          toLine,
+          includeTitle,
+          status: 'ladder',
+          ladderStep: 0,
+          intervalDays: 0,
+          lastReviewed: null, // آماده مرور امروز (روز ۰ نردبان)
+          addedAt: todayStr(),
+          reviewCount: 0,
+          slipCount: 0,
+          slipNote,
+          miftah
+        };
+        u.chunks.push(newChunk);
+        u.chunks.sort((a, b) => (a.fromLine - b.fromLine) || (a.toLine - b.toLine));
+
+        saveState();
+        render();
+        openPageChunksModal(uid);
+        showToast(`قطعه «${formatChunkLabel(newChunk)}» ص ${toFa(m.page)} وارد نردبان حفظ جدید شد.`, true);
+      };
+
+      window.deleteChunk = function(uid, cid) {
+        const m = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!m || !u || !hasActiveChunks(u)) return;
+        const target = u.chunks.find(x => x.cid === cid);
+        if (!target) return;
+
+        pushUndo(`حذف قطعه ص ${toFa(m.page)}`);
+        u.chunks = u.chunks.filter(x => x.cid !== cid);
+        if (u.chunks.length === 0) {
+          u.level = 0;
+          u.chunksComplete = false;
+          pruneUnitIfEmpty(uid);
+        }
+        saveState();
+        render();
+        openPageChunksModal(uid);
+        showToast(`قطعه «${formatChunkLabel(target)}» حذف شد.`, true);
+      };
+
+      window.togglePageChunksComplete = function(uid, checked) {
+        const m = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!m || !u || !hasActiveChunks(u)) return;
+
+        pushUndo(`تغییر وضعیت تکمیل ص ${toFa(m.page)}`);
+        u.chunksComplete = !!checked;
+        if (u.chunksComplete && isReadyForAutoMerge(u)) {
+          mergeUnitChunks(uid, todayStr());
+          saveState();
+          closeModal();
+          render();
+          showToast(`همه قطعات ص ${toFa(m.page)} از قبل تثبیت شده بودند؛ صفحه یکپارچه و با آزمون ${toFa(MERGE_INTEGRATION_DAYS)} روزه وارد سطح ۲ شد.`, true);
+          return;
+        }
+        saveState();
+        render();
+        openPageChunksModal(uid);
+      };
+
+      window.manualMergeChunks = function(uid) {
+        const m = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!m || !u || !isReadyForAutoMerge(u)) return;
+        pushUndo(`ادغام قطعات ص ${toFa(m.page)}`);
+        mergeUnitChunks(uid, todayStr());
+        saveState();
+        closeModal();
+        render();
+        showToast(`ص ${toFa(m.page)} به صفحه کامل ادغام شد (آزمون یکپارچگی ${toFa(MERGE_INTEGRATION_DAYS)} روز بعد).`, true);
+      };
+
+      // ==================== 8. MODALS (ITEM PAGES, EDIT CONTENT, JSON IMPORT, BAB MAP) ====================
       window.openItemModal = function(itemId) {
         const item = ITEM_MAP[itemId];
         if (!item) return;
@@ -1155,19 +1662,24 @@
           const m = UNIT_MAP[uid];
           const u = state.units[uid];
           const lvl = (u && u.level) || 0;
+          const chunked = hasActiveChunks(u);
+          const cst = chunked ? getChunkStatsForUnit(u, m) : null;
           const hasText = u && (u.miftah || u.arabicText || u.slipNote);
           rows += `
             <div class="page-row">
-              <div>
+              <div style="min-width:0">
                 <div class="row" style="gap:5px">
                   <strong>صفحه ${toFa(m.page)}</strong>
                   <span class="muted" style="font-size:11.5px">(برگ ${toFa(m.partIndex)} از ${toFa(m.totalParts)})</span>
                   ${m.isSharedPage ? '<span class="pill pill-shared">مشترک</span>' : ''}
-                  ${hasText ? '<span class="pill pill-l2">متن/یادداشت</span>' : ''}
+                  ${chunked ? `<span class="pill pill-chunk">قطعه‌ای ${toFa(cst.stabilized)}/${toFa(cst.total)}</span>` : ''}
+                  ${hasText ? '<span class="pill pill-l2">متن</span>' : ''}
                 </div>
+                ${chunked ? `<div class="muted" style="font-size:11.5px">پوشش: تا خط ${toFa(cst.maxLine)} از ${toFa(cst.totalLines)}${cst.complete ? ' (کامل ✓)' : ''}</div>` : ''}
                 ${u && u.stationTitle ? `<div class="muted" style="font-size:12px">${escHtml(u.stationTitle)}</div>` : ''}
               </div>
-              <div class="row" style="gap:5px">
+              <div class="row" style="gap:4px;flex-shrink:0">
+                <button class="lvl-mini" style="background:var(--lvl1-soft);color:var(--lvl1);border-color:transparent" onclick="openPageChunksModal('${uid}')" title="حفظ قطعه‌ای ۳-۴ خطی">✂ قطعات</button>
                 <button class="lvl-mini" onclick="openEditUnitModal('${uid}')" title="ویرایش متن و یادداشت">✎</button>
                 <div class="lvl-btns">
                   ${[0,1,2,3].map(l => `<button class="lvl-mini ${lvl===l ? 'sel-'+l : ''}" onclick="setUnitLevel('${uid}',${l}); openItemModal('${itemId}')">${l===0?'۰':toFa(l)}</button>`).join('')}
@@ -1185,12 +1697,12 @@
             </div>
             <div class="ar" style="font-size:16px;font-weight:700;line-height:1.8">${escHtml(item.title)}</div>
             <div class="row mt-8">
-              <button class="btn btn-primary btn-sm" onclick="batchItemLevel('${itemId}',1)">شروع کل اثر (سطح ۱)</button>
-              <button class="btn btn-soft btn-sm" onclick="batchItemLevel('${itemId}',2)">کل اثر در فعال (۲)</button>
+              <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${itemId}')">✂ شروع سطری (۳–۴ خطی)</button>
+              <button class="btn btn-soft btn-sm" onclick="batchItemLevel('${itemId}',1)">کل اثر (سطح ۱)</button>
               <button class="btn btn-sm" onclick="batchItemLevel('${itemId}',0)">خروج کل اثر</button>
             </div>
           </div>
-          <div class="muted" style="font-size:12px;margin-bottom:8px">راهنمای دکمه‌های سطح: ۰ (خارج) | ۱ (نردبان حفظ جدید) | ۲ (مرور فعال) | ۳ (ملکه)</div>
+          <div class="muted" style="font-size:12px;margin-bottom:8px">برای حفظ تدریجی هر صفحه روی <strong>«✂ قطعات»</strong> بزنید. دکمه‌های ۰ تا ۳ کل صفحه را یکجا تغییر می‌دهند.</div>
           ${rows}
         `;
         openModal(`${item._shortLabel} — برگ‌های چاپ بیروت`, html);
@@ -1346,7 +1858,6 @@
             if (iid && !isNaN(pg)) {
               uid = `${pg}|${iid}`;
             } else if (!isNaN(pg)) {
-              // اگر فقط شماره صفحه داده شده و صفحه مشترک نیست، تک‌واحد آن صفحه را بردار
               const hits = ALL_UNITS.filter(m => m.page === pg);
               if (hits.length === 1) uid = hits[0].uid;
             }
@@ -1395,17 +1906,17 @@
         const html = `
           <div class="row" style="margin-bottom:8px">
             <span class="pill pill-l0">۰: خارج</span>
-            <span class="pill pill-l1">۱: نردبان</span>
+            <span class="pill pill-l1">۱: نردبان/قطعه‌ای</span>
             <span class="pill pill-l2">۲: فعال</span>
             <span class="pill pill-l3">۳: ملکه</span>
           </div>
-          <div class="muted" style="font-size:12px">روی هر صفحه بزنید تا جزئیات و تغییر سطح آن اثر باز شود (${toFa(babUnits.length)} برگ).</div>
+          <div class="muted" style="font-size:12px">روی هر صفحه بزنید تا جزئیات و مدیریت قطعات آن اثر باز شود (${toFa(babUnits.length)} برگ).</div>
           <div class="map-grid">${cells}</div>
         `;
         openModal(`نقشه برگ‌های ${bab.title}`, html);
       };
 
-      // ==================== 8. RENDERERS ====================
+      // ==================== 9. RENDERERS ====================
       function render() {
         document.getElementById('todayDateLbl').textContent = formatShamsi(todayStr(), true);
         updateUndoUi();
@@ -1427,55 +1938,89 @@
       }
 
       function renderReviewCard(entry) {
-        const { meta, u, info } = entry;
+        const { kind, key, meta, u, chunk, info } = entry;
+        const isChunk = (kind === 'chunk');
         const uid = meta.uid;
-        const safeId = uid.replace('|', '_');
-        const isOpen = openDrawers.has(uid);
+        const cid = isChunk ? chunk.cid : '';
+        const safeId = (cid ? `${uid}_${cid}` : uid).replace(/[|#]/g, '_');
+        const isOpen = openDrawers.has(key);
 
-        const defaultHideMiftah = (state.settings.hideMiftahInFar && u.level >= 2);
-        const isMasked = defaultHideMiftah ? !hiddenMiftahs.has(uid) : hiddenMiftahs.has(uid);
+        const isWaitingChunk = isChunk && chunk.status === 'stabilized';
+        const effectiveFar = isWaitingChunk || (!isChunk && u.level >= 2);
+        const defaultHideMiftah = (state.settings.hideMiftahInFar && effectiveFar);
+        const isMasked = defaultHideMiftah ? !hiddenMiftahs.has(key) : hiddenMiftahs.has(key);
 
-        const lvlText = u.level === 1
-          ? `نردبان پله ${toFa((u.ladderStep || 0) + 1)} از ۵`
-          : u.level === 2
-            ? `مرور فعال • ${toFa(u.intervalDays)} روزه`
-            : `ملکه • ${toFa(u.intervalDays)} روزه`;
+        let cardLvlClass = `lvl-${u.level}`;
+        let lvlPillClass = `pill-l${u.level}`;
+        let lvlText = '';
 
+        if (isChunk) {
+          if (isWaitingChunk) {
+            cardLvlClass = 'lvl-wait';
+            lvlPillClass = 'pill-wait';
+            lvlText = `تثبیت‌شده • انتظار تکمیل (${toFa(chunk.intervalDays || STABILIZED_WAIT_DAYS)} روزه)`;
+          } else {
+            cardLvlClass = 'lvl-1';
+            lvlPillClass = 'pill-l1';
+            lvlText = `نردبان قطعه • پله ${toFa((chunk.ladderStep || 0) + 1)} از ۵`;
+          }
+        } else {
+          lvlText = u.level === 1
+            ? `نردبان پله ${toFa((u.ladderStep || 0) + 1)} از ۵`
+            : u.level === 2
+              ? `مرور فعال • ${toFa(u.intervalDays)} روزه`
+              : `ملکه • ${toFa(u.intervalDays)} روزه`;
+        }
+
+        const rec = isChunk ? chunk : u;
         const ageText = info.isNew
-          ? 'حفظ جدید (روز ۰ نردبان)'
-          : `فاصله از آخرین مرور: ${toFa(info.daysElapsed)} روز • آخرین مرور: ${formatShamsiShort(u.lastReviewed)}`;
+          ? (isChunk ? 'قطعه جدید (روز ۰ نردبان)' : 'حفظ جدید (روز ۰ نردبان)')
+          : `فاصله از آخرین مرور: ${toFa(info.daysElapsed)} روز • آخرین مرور: ${formatShamsiShort(rec.lastReviewed)}`;
 
-        const oGood = computeNextState(u, 'good');
-        const oMed = computeNextState(u, 'medium');
-        const oSlip = computeNextState(u, 'slip');
+        const miftahVal = (isChunk && chunk.miftah) ? chunk.miftah : u.miftah;
+        const noteVal = isChunk ? (chunk.slipNote || '') : (u.slipNote || '');
+
+        const oGood = isChunk ? computeNextChunkState(u, chunk, 'good') : computeNextState(u, 'good');
+        const oMed = isChunk ? computeNextChunkState(u, chunk, 'medium') : computeNextState(u, 'medium');
+        const oSlip = isChunk ? computeNextChunkState(u, chunk, 'slip') : computeNextState(u, 'slip');
+
+        const rateCall = (r) => isChunk ? `rateChunk('${uid}','${cid}','${r}')` : `rateUnit('${uid}','${r}')`;
+        const cst = isChunk ? getChunkStatsForUnit(u, meta) : null;
 
         return `
-          <article class="rev-card lvl-${u.level}">
+          <article class="rev-card ${cardLvlClass}">
             <div class="row-between">
               <div class="row" style="gap:5px">
                 <span class="pill pill-page">ص ${toFa(meta.page)}</span>
+                ${isChunk ? `<span class="pill pill-chunk">✂ ${formatChunkLabel(chunk)}</span>` : ''}
                 ${meta.isSharedPage ? '<span class="pill pill-shared">مشترک</span>' : ''}
                 <span class="pill">${meta.item._shortLabel}${meta.totalParts > 1 ? ` (${toFa(meta.partIndex)}/${toFa(meta.totalParts)})` : ''}</span>
               </div>
-              <span class="pill pill-l${u.level}">${lvlText}</span>
+              <span class="pill ${lvlPillClass}">${lvlText}</span>
             </div>
 
             <div class="rev-title ar">${escHtml(meta.item.title)}</div>
             ${u.stationTitle ? `<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:3px">${escHtml(u.stationTitle)}</div>` : ''}
             <div class="rev-meta">${ageText}</div>
 
-            ${u.bridge ? `<div class="bridge-box"><strong>پل گذار:</strong> ${escHtml(u.bridge)}</div>` : ''}
-
-            ${u.miftah ? `
-              <div class="miftah-box">
-                <div class="ar miftah-text ${isMasked ? 'miftah-hidden' : ''}">${escHtml(u.miftah)}</div>
-                <button class="btn btn-sm" onclick="toggleMiftahMask('${uid}')" title="مخفی یا نمایش مفتاح">${isMasked ? 'نمایش مفتاح' : 'مخفی'}</button>
+            ${isChunk ? `
+              <div class="chunk-status-bar">
+                <span>وضعیت صفحه ${toFa(meta.page)}: <strong>${toFa(cst.stabilized)}/${toFa(cst.total)}</strong> تثبیت‌شده • تا خط ${toFa(cst.maxLine)} از ${toFa(cst.totalLines)}${cst.complete ? ' (کامل ✓)' : ''}</span>
+                <button class="btn btn-sm btn-soft" style="padding:3px 8px;font-size:11.5px" onclick="openPageChunksModal('${uid}')">${cst.complete ? 'مدیریت قطعات' : '+ قطعه بعدی'}</button>
               </div>` : ''}
 
-            ${u.slipNote ? `<div class="note-strip"><strong>نقطه لغزش:</strong> ${escHtml(u.slipNote)}</div>` : ''}
+            ${u.bridge ? `<div class="bridge-box"><strong>پل گذار:</strong> ${escHtml(u.bridge)}</div>` : ''}
+
+            ${miftahVal ? `
+              <div class="miftah-box">
+                <div class="ar miftah-text ${isMasked ? 'miftah-hidden' : ''}">${escHtml(miftahVal)}</div>
+                <button class="btn btn-sm" onclick="toggleMiftahMask('${key}')" title="مخفی یا نمایش مفتاح">${isMasked ? 'نمایش مفتاح' : 'مخفی'}</button>
+              </div>` : ''}
+
+            ${noteVal ? `<div class="note-strip"><strong>نقطه لغزش:</strong> ${escHtml(noteVal)}</div>` : ''}
 
             <div class="row-between mt-8">
-              <button class="btn btn-sm btn-soft" onclick="toggleDrawer('${uid}')">
+              <button class="btn btn-sm btn-soft" onclick="toggleDrawer('${key}')">
                 ${isOpen ? '▲ بستن متن و یادداشت' : '▼ متن، ترجمه و یادداشت'}
               </button>
               <button class="btn btn-sm" onclick="openEditUnitModal('${uid}')">✎ ویرایش محتوا</button>
@@ -1499,28 +2044,28 @@
                     <div style="font-size:13px">${escHtml(u.readingTraps)}</div>
                   </div>` : ''}
                 <div style="margin-top:8px">
-                  <label class="field-lbl">یادداشت سریع نقطه لغزش (روی همین کارت):</label>
+                  <label class="field-lbl">یادداشت سریع نقطه لغزش (${isChunk ? formatChunkLabel(chunk) : 'این صفحه'}):</label>
                   <div class="row">
-                    <input type="text" id="qnote_${safeId}" style="flex:1" value="${escHtml(u.slipNote || '')}" placeholder="مثلاً: دقت در ربط فقره دوم..." />
-                    <button class="btn btn-sm btn-gold" onclick="saveQuickNote('${uid}')">ثبت</button>
+                    <input type="text" id="qnote_${safeId}" style="flex:1" value="${escHtml(noteVal)}" placeholder="مثلاً: دقت در ربط فقره دوم..." />
+                    <button class="btn btn-sm btn-gold" onclick="saveQuickNote('${uid}','${cid}')">ثبت</button>
                   </div>
                 </div>
                 <div class="row mt-8" style="justify-content:space-between">
-                  <span class="muted" style="font-size:11.5px">تعداد مرور: ${toFa(u.reviewCount || 0)} | لغزش‌ها: ${toFa(u.slipCount || 0)}</span>
+                  <span class="muted" style="font-size:11.5px">تعداد مرور: ${toFa(rec.reviewCount || 0)} | لغزش‌ها: ${toFa(rec.slipCount || 0)}</span>
                   <button class="btn btn-sm" onclick="openItemModal('${meta.itemId}')">همه برگ‌های اثر</button>
                 </div>
               </div>` : ''}
 
             <div class="rate-grid">
-              <button class="rate-btn rate-good" onclick="rateUnit('${uid}','good')">
+              <button class="rate-btn rate-good" onclick="${rateCall('good')}">
                 <span class="r-main">روان و عالی</span>
                 <span class="r-sub">${oGood.hint}</span>
               </button>
-              <button class="rate-btn rate-med" onclick="rateUnit('${uid}','medium')">
+              <button class="rate-btn rate-med" onclick="${rateCall('medium')}">
                 <span class="r-main">متوسط</span>
                 <span class="r-sub">${oMed.hint}</span>
               </button>
-              <button class="rate-btn rate-slip" onclick="rateUnit('${uid}','slip')">
+              <button class="rate-btn rate-slip" onclick="${rateCall('slip')}">
                 <span class="r-main">لغزش / ترمیم</span>
                 <span class="r-sub">${oSlip.hint}</span>
               </button>
@@ -1530,7 +2075,7 @@
 
       function renderTodayTab(q) {
         const st = state.settings;
-        const activeCount = Object.values(state.units).filter(u => u.level > 0).length;
+        const activeCount = Object.values(state.units).filter(u => u.level > 0 || hasActiveChunks(u)).length;
         const shownCount = q.nearShow.length + q.farShow.length;
         const targetToday = Math.max(1, q.doneToday + shownCount);
         const pct = Math.min(100, Math.round((q.doneToday / targetToday) * 100));
@@ -1567,7 +2112,7 @@
             <div class="chips-scroll">
               ${[
                 ['ALL','همه سطوح'],
-                ['1','سطح ۱ (نردبان)'],
+                ['1','سطح ۱ (نردبان و قطعات)'],
                 ['2','سطح ۲ (فعال)'],
                 ['3','سطح ۳ (ملکه)']
               ].map(([v,lbl]) => `<button class="chip ${st.filterLevel===v?'active':''}" onclick="setFilterLevel('${v}')">${lbl}</button>`).join('')}
@@ -1580,7 +2125,7 @@
             <section class="card empty-state">
               <div class="empty-icon">📖</div>
               <h3 style="margin:4px 0">آماده شروع حفظ تمام نهج‌البلاغه</h3>
-              <p class="muted">هنوز صفحه‌ای وارد چرخه حفظ نشده است. از تب «کتابخانه و شروع»، اولین صفحه یا خطبه دلخواه خود را به نردبان ۵ پله‌ای بیفزایید.</p>
+              <p class="muted">هنوز صفحه یا قطعه‌ای وارد چرخه حفظ نشده است. از تب «کتابخانه و شروع»، می‌توانید هر خطبه را هم به‌صورت <strong>قطعه‌های ۳–۴ خطی</strong> و هم به‌صورت <strong>صفحه کامل</strong> آغاز کنید.</p>
               <button class="btn btn-primary mt-8" onclick="switchTab('library')">رفتن به کتابخانه و شروع حفظ</button>
             </section>`;
           return html;
@@ -1596,7 +2141,7 @@
                 ${hiddenRemaining > 0 ? ' اگر انرژی بیشتری دارید می‌توانید ۵ مورد دیگر باز کنید.' : ''}
               </p>
               <div class="row" style="justify-content:center;margin-top:10px">
-                <button class="btn btn-soft" onclick="switchTab('library')">افزودن صفحه جدید به حفظ</button>
+                <button class="btn btn-soft" onclick="switchTab('library')">افزودن قطعه یا صفحه جدید</button>
                 ${st.filterBab !== 'ALL' || st.filterLevel !== 'ALL' ? '<button class="btn" onclick="resetTodayFilters()">حذف فیلترها</button>' : ''}
               </div>
             </section>`;
@@ -1616,7 +2161,7 @@
         if (q.farShow.length > 0) {
           html += `
             <div class="section-hdr far">
-              <span>مرور دور (مرور فعال و ملکه)</span>
+              <span>مرور دور (فعال، ملکه و قطعاتِ در انتظار تکمیل)</span>
               <span class="badge-cnt">${toFa(q.farShow.length)} از ${toFa(q.farAll.length)}</span>
             </div>
             ${q.farShow.map(renderReviewCard).join('')}
@@ -1662,10 +2207,9 @@
             if (!pageMatch && !item._searchNorm.includes(qNorm)) return false;
           }
           if (libStatus !== 'ALL') {
-            const lvls = item._unitIds.map(uid => (state.units[uid] && state.units[uid].level) || 0);
+            const lvls = item._unitIds.map(uid => (state.units[uid] && (state.units[uid].level || (hasActiveChunks(state.units[uid]) ? 1 : 0))) || 0);
             const started = lvls.filter(l => l > 0).length;
             if (libStatus === 'unstarted' && started > 0) return false;
-            if (libStatus === 'active' && (started === 0 || started === lvls.length)) return false;
             if (libStatus === 'started' && started === 0) return false;
           }
           return true;
@@ -1695,7 +2239,7 @@
               <span>واحدهایی که از قبل در چرخه هستند تغییر نکنند</span>
             </label>
             <div class="row mt-8">
-              <button class="btn btn-primary btn-sm" style="flex:1" onclick="applyRangeBatch(1)">شروع حفظ جدید (سطح ۱)</button>
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="applyRangeBatch(1)">شروع صفحات کامل (سطح ۱)</button>
               <button class="btn btn-soft btn-sm" onclick="applyRangeBatch(2)">فعال (۲)</button>
               <button class="btn btn-soft btn-sm" onclick="applyRangeBatch(3)">ملکه (۳)</button>
               <button class="btn btn-sm" onclick="applyRangeBatch(0)">خروج</button>
@@ -1729,16 +2273,17 @@
       }
 
       function renderLibraryItemCard(item) {
-        let c1 = 0, c2 = 0, c3 = 0, cText = 0;
+        let c1 = 0, c2 = 0, c3 = 0, cChunkPages = 0, cText = 0;
         item._unitIds.forEach(uid => {
           const u = state.units[uid];
           if (!u) return;
-          if (u.level === 1) c1++;
+          if (hasActiveChunks(u)) cChunkPages++;
+          else if (u.level === 1) c1++;
           else if (u.level === 2) c2++;
           else if (u.level === 3) c3++;
           if (u.miftah || u.arabicText) cText++;
         });
-        const started = c1 + c2 + c3;
+        const started = c1 + c2 + c3 + cChunkPages;
         const pageStr = item.s === item.e ? `ص ${toFa(item.s)}` : `ص ${toFa(item.s)} تا ${toFa(item.e)}`;
 
         return `
@@ -1750,6 +2295,7 @@
                 <span class="muted" style="font-size:11.5px">${toFa(item._pageCount)} برگ</span>
               </div>
               <div class="row" style="gap:4px">
+                ${cChunkPages ? `<span class="pill pill-chunk">قطعه‌ای ${toFa(cChunkPages)}</span>` : ''}
                 ${c1 ? `<span class="pill pill-l1">نردبان ${toFa(c1)}</span>` : ''}
                 ${c2 ? `<span class="pill pill-l2">فعال ${toFa(c2)}</span>` : ''}
                 ${c3 ? `<span class="pill pill-l3">ملکه ${toFa(c3)}</span>` : ''}
@@ -1758,10 +2304,11 @@
             </div>
             <div class="lib-title ar">${escHtml(item.title)}</div>
             <div class="row">
+              <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${item.id}')">✂ ${cChunkPages ? 'ادامه سطری' : 'شروع سطری (۳–۴ خط)'}</button>
               ${started < item._pageCount
-                ? `<button class="btn btn-primary btn-sm" onclick="startNextPageOfItem('${item.id}')">+ شروع ${started === 0 ? 'اولین برگ' : 'برگ بعدی'}</button>`
-                : `<span class="pill pill-l3">همه برگ‌ها در چرخه ✓</span>`}
-              <button class="btn btn-sm" onclick="openItemModal('${item.id}')">مدیریت برگ‌ها (${toFa(item._pageCount)})</button>
+                ? `<button class="btn btn-soft btn-sm" onclick="startNextPageOfItem('${item.id}')">+ برگ کامل</button>`
+                : ''}
+              <button class="btn btn-sm" onclick="openItemModal('${item.id}')">برگ‌ها (${toFa(item._pageCount)})</button>
             </div>
           </div>`;
       }
@@ -1788,9 +2335,16 @@
 
       // --- Tab 3: Stats & 7-Bab Map ---
       function renderStatsTab() {
-        let c1 = 0, c2 = 0, c3 = 0, totalReviews = 0;
+        let c1 = 0, c2 = 0, c3 = 0, activeChunksCnt = 0, stabChunksCnt = 0, totalReviews = 0;
         Object.values(state.units).forEach(u => {
-          if (u.level === 1) c1++;
+          if (hasActiveChunks(u)) {
+            c1++;
+            u.chunks.forEach(c => {
+              activeChunksCnt++;
+              if (c.status === 'stabilized') stabChunksCnt++;
+              totalReviews += (c.reviewCount || 0);
+            });
+          } else if (u.level === 1) c1++;
           else if (u.level === 2) c2++;
           else if (u.level === 3) c3++;
           totalReviews += (u.reviewCount || 0);
@@ -1799,7 +2353,6 @@
         const totalUnits = ALL_UNITS.length;
         const pctBook = ((active / totalUnits) * 100).toFixed(1);
 
-        // 7-day trend
         const today = todayStr();
         const days7 = [];
         let max7 = 1;
@@ -1823,7 +2376,7 @@
               bUnits.forEach(m => {
                 const u = state.units[m.uid];
                 if (!u) return;
-                if (u.level === 1) l1++;
+                if (hasActiveChunks(u) || u.level === 1) l1++;
                 else if (u.level === 2) l2++;
                 else if (u.level === 3) l3++;
               });
@@ -1844,7 +2397,7 @@
                     <div class="seg-1" style="width:${p1}%"></div>
                   </div>
                   <div class="row mt-8" style="gap:6px">
-                    <span class="pill pill-l1">نردبان: ${toFa(l1)}</span>
+                    <span class="pill pill-l1">نردبان/قطعه‌ای: ${toFa(l1)}</span>
                     <span class="pill pill-l2">فعال: ${toFa(l2)}</span>
                     <span class="pill pill-l3">ملکه: ${toFa(l3)}</span>
                     <span class="pill pill-l0">مانده: ${toFa(tot - l1 - l2 - l3)}</span>
@@ -1858,11 +2411,11 @@
           <div class="kpi-grid">
             <div class="kpi">
               <div class="kpi-val" style="color:var(--primary)">${toFa(active)}</div>
-              <div class="kpi-lbl">واحد در چرخه (از ${toFa(totalUnits)} — ${toFa(pctBook)}٪)</div>
+              <div class="kpi-lbl">برگ در چرخه (از ${toFa(totalUnits)} — ${toFa(pctBook)}٪)</div>
             </div>
             <div class="kpi">
               <div class="kpi-val" style="color:var(--lvl1)">${toFa(c1)}</div>
-              <div class="kpi-lbl">حفظ جدید (نردبان ۱)</div>
+              <div class="kpi-lbl">حفظ جدید / قطعه‌ای${activeChunksCnt ? ` (${toFa(activeChunksCnt)} قطعه • ${toFa(stabChunksCnt)} تثبیت)` : ''}</div>
             </div>
             <div class="kpi">
               <div class="kpi-val" style="color:var(--lvl2)">${toFa(c2)}</div>
@@ -2023,7 +2576,7 @@
         if (el) el.textContent = toFa(v);
       };
 
-      // ==================== 9. BACKUP & RESTORE (3 METHODS) ====================
+      // ==================== 10. BACKUP & RESTORE (3 METHODS) ====================
       window.copyTextSilent = function(txt, okMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
@@ -2055,7 +2608,7 @@
       window.openRestoreTextModal = function() {
         const html = `
           <p class="muted" style="margin-top:0">متن JSON کپی‌شده از بکاپ قبلی را اینجا جای‌گذاری کنید:</p>
-          <textarea id="restoreTxtBox" class="mono" rows="8" placeholder='{"schemaVersion":1,...}'></textarea>
+          <textarea id="restoreTxtBox" class="mono" rows="8" placeholder='{"schemaVersion":2,...}'></textarea>
           <div class="row mt-12">
             <button class="btn btn-primary" style="flex:1" onclick="applyRestoreText()">بازیابی کامل داده‌ها</button>
             <button class="btn" onclick="closeModal()">انصراف</button>
@@ -2110,20 +2663,34 @@
       };
 
       window.downloadExcelCsv = function() {
-        const headers = ['شناسه واحد','باب','اثر','شماره','صفحه بیروت','عنوان اثر','سطح','پله نردبان','دوره (روز)','آخرین مرور (شمسی)','تعداد مرور','تعداد لغزش','عنوان ایستگاه','مفتاح','یادداشت لغزش'];
+        const headers = ['شناسه واحد','باب','اثر','شماره','صفحه بیروت','قطعه / خطوط','عنوان اثر','سطح / وضعیت','پله نردبان','دوره (روز)','آخرین مرور (شمسی)','تعداد مرور','تعداد لغزش','عنوان ایستگاه','مفتاح','یادداشت لغزش'];
         const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
         const rows = [headers.map(csvCell).join(',')];
 
         ALL_UNITS.forEach(m => {
           const u = state.units[m.uid];
           if (!u) return;
-          rows.push([
-            m.uid, m.item._bab.title, m.item._kindFa, m.item.n, m.page,
-            m.item.title, u.level, u.level === 1 ? (u.ladderStep + 1) : '',
-            u.intervalDays, u.lastReviewed ? formatShamsi(u.lastReviewed) : '',
-            u.reviewCount || 0, u.slipCount || 0,
-            u.stationTitle || '', u.miftah || '', u.slipNote || ''
-          ].map(csvCell).join(','));
+          if (hasActiveChunks(u)) {
+            u.chunks.forEach(c => {
+              rows.push([
+                `${m.uid}#${c.cid}`, m.item._bab.title, m.item._kindFa, m.item.n, m.page,
+                formatChunkLabel(c), m.item.title,
+                c.status === 'stabilized' ? 'تثبیت‌شده (انتظار تکمیل)' : 'نردبان قطعه (سطح ۱)',
+                c.status === 'ladder' ? (c.ladderStep + 1) : '۵ (تثبیت)',
+                c.intervalDays, c.lastReviewed ? formatShamsi(c.lastReviewed) : '',
+                c.reviewCount || 0, c.slipCount || 0,
+                u.stationTitle || '', c.miftah || u.miftah || '', c.slipNote || ''
+              ].map(csvCell).join(','));
+            });
+          } else {
+            rows.push([
+              m.uid, m.item._bab.title, m.item._kindFa, m.item.n, m.page,
+              'صفحه کامل', m.item.title, u.level, u.level === 1 ? (u.ladderStep + 1) : '',
+              u.intervalDays, u.lastReviewed ? formatShamsi(u.lastReviewed) : '',
+              u.reviewCount || 0, u.slipCount || 0,
+              u.stationTitle || '', u.miftah || '', u.slipNote || ''
+            ].map(csvCell).join(','));
+          }
         });
 
         const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
@@ -2143,7 +2710,7 @@
 
       window.confirmResetAll = function() {
         const html = `
-          <p>آیا مطمئن هستید؟ این کار تمام سطوح حفظ، یادداشت‌ها و تاریخچه مرور را پاک می‌کند. پیش از ادامه حتماً یک بکاپ JSON تهیه کنید.</p>
+          <p>آیا مطمئن هستید؟ این کار تمام سطوح حفظ، قطعات سطری، یادداشت‌ها و تاریخچه مرور را پاک می‌کند. پیش از ادامه حتماً یک بکاپ JSON تهیه کنید.</p>
           <div class="row mt-12">
             <button class="btn btn-danger" style="flex:1" onclick="doResetAll()">بله، پاک کردن همه داده‌ها</button>
             <button class="btn" onclick="closeModal()">انصراف</button>
@@ -2162,7 +2729,7 @@
         showToast('داده‌ها بازنشانی شد (در صورت پشیمانی دکمه بازگشت را بزنید).', true);
       };
 
-      // ==================== 10. SERVICE WORKER ====================
+      // ==================== 11. SERVICE WORKER ====================
       let swReg = null;
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
