@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f4c45" id="metaThemeColor" />
+  <meta name="theme-color" content="#0a423b" id="metaThemeColor" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="حافظ‌یار نهج‌البلاغه" />
@@ -18,12 +18,12 @@
       --surface-2: #f9f7f2;
       --surface-3: #efeae0;
       --text: #1c2422;
-      --text-muted: #5c6b66;
+      --text-muted: #556560;
       --border: #e2dcd0;
       --primary: #0f5c52;
       --primary-dark: #0a423b;
       --primary-soft: #e3f2ef;
-      --gold: #b5892b;
+      --gold: #a67a1e;
       --gold-soft: #fbf4e2;
       --lvl1: #0e7490;
       --lvl1-soft: #e0f4f9;
@@ -35,9 +35,9 @@
       --wait-soft: #f3e8ff;
       --btn-good: #15803d;
       --btn-good-bg: #e7f6ec;
-      --btn-med: #b45309;
+      --btn-med: #a15207;
       --btn-med-bg: #fef3e2;
-      --btn-slip: #b94a3e;
+      --btn-slip: #b93c30;
       --btn-slip-bg: #fdece9;
       --shadow: 0 2px 10px rgba(15, 42, 38, 0.06);
       --radius: 14px;
@@ -47,16 +47,46 @@
       --nav-h: 66px;
     }
 
+    [data-theme="sepia"] {
+      --bg: #efe6d5;
+      --surface: #f8f1e3;
+      --surface-2: #f2e8d6;
+      --surface-3: #e6dac4;
+      --text: #2c2218;
+      --text-muted: #6c5a47;
+      --border: #d9cbb3;
+      --primary: #1c5a4c;
+      --primary-dark: #2f433b;
+      --primary-soft: #e1ebe5;
+      --gold: #9a6d18;
+      --gold-soft: #f5e7c6;
+      --lvl1: #16657c;
+      --lvl1-soft: #dcecf0;
+      --lvl2: #17685e;
+      --lvl2-soft: #dcece8;
+      --lvl3: #236e3a;
+      --lvl3-soft: #dfeee2;
+      --wait: #6333a8;
+      --wait-soft: #ece3f7;
+      --btn-good: #1f6b37;
+      --btn-good-bg: #dfeee2;
+      --btn-med: #9a520a;
+      --btn-med-bg: #f6e7ce;
+      --btn-slip: #a83a2f;
+      --btn-slip-bg: #f6dfdb;
+      --shadow: 0 2px 10px rgba(60, 40, 20, 0.08);
+    }
+
     [data-theme="dark"] {
       --bg: #111817;
       --surface: #1a2422;
       --surface-2: #202c29;
       --surface-3: #283633;
       --text: #ecf2ef;
-      --text-muted: #9eb0aa;
+      --text-muted: #a2b5af;
       --border: #2c3c38;
       --primary: #2ba897;
-      --primary-dark: #1d8a7b;
+      --primary-dark: #142220;
       --primary-soft: #173733;
       --gold: #e0b857;
       --gold-soft: #312a19;
@@ -84,7 +114,15 @@
       font-family: 'Vazirmatn', 'IRANSans', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
       font-size: 15px; line-height: 1.65;
       min-height: 100vh;
+      overscroll-behavior-y: contain;
     }
+    body.modal-open { overflow: hidden; }
+    button, a, input, select, label { touch-action: manipulation; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+
     .ar {
       font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', 'Geeza Pro', 'Droid Arabic Naskh', Tahoma, serif;
       direction: rtl;
@@ -104,33 +142,53 @@
       position: sticky; top: 0; z-index: 40;
       background: var(--primary-dark);
       color: #f7faf9;
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       box-shadow: 0 2px 10px rgba(0,0,0,0.14);
     }
     [data-theme="dark"] .topbar {
-      background: #142220;
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; flex-direction: column; min-width: 0; }
-    .brand-title { font-size: 16px; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { font-size: 11.5px; opacity: 0.85; }
-    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .brand-title { font-size: 15.5px; font-weight: 800; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11.5px; opacity: 0.88; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .offline-dot {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: rgba(255,255,255,0.18); padding: 1px 6px; border-radius: 99px; font-size: 10px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .icon-btn {
       background: rgba(255,255,255,0.13); color: #fff;
       border: 1px solid rgba(255,255,255,0.18);
-      border-radius: 10px; padding: 6px 10px;
-      font-size: 13px; font-family: inherit; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-      transition: background 0.15s;
+      border-radius: 10px; min-height: 36px; padding: 6px 9px;
+      font-size: 12.5px; font-family: inherit; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      transition: background 0.15s, transform 0.1s;
     }
-    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.wake-on {
+      background: rgba(224, 184, 87, 0.28);
+      border-color: rgba(224, 184, 87, 0.65);
+      color: #ffefc2;
+    }
+    .icon-btn:active { transform: scale(0.95); }
     .icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+
+    /* Update Banner */
+    .update-banner {
+      display: none;
+      background: var(--gold-soft);
+      color: var(--text);
+      border-bottom: 1px solid var(--gold);
+      padding: 8px 12px;
+      font-size: 12.5px; font-weight: 700;
+      align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .update-banner.show { display: flex; }
 
     /* Main container */
     .main {
       max-width: 760px; margin: 0 auto;
-      padding: 12px 12px calc(var(--nav-h) + 84px);
+      padding: 12px 12px calc(var(--nav-h) + env(safe-area-inset-bottom) + 84px);
     }
 
     /* Cards & Surfaces */
@@ -147,6 +205,14 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 10px 12px;
+    }
+    .reminder-card {
+      background: var(--gold-soft);
+      border: 1px solid rgba(181,137,43,0.45);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
     }
     .section-hdr {
       display: flex; align-items: center; justify-content: space-between;
@@ -191,6 +257,7 @@
     .pill-page { background: var(--gold-soft); color: var(--gold); }
     .pill-chunk { background: var(--lvl1-soft); color: var(--lvl1); border: 1px solid rgba(14,116,144,0.22); }
     .pill-wait { background: var(--wait-soft); color: var(--wait); }
+    .pill-integ { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(181,137,43,0.4); }
     .pill-shared { background: #f3e8ff; color: #7e22ce; }
     [data-theme="dark"] .pill-shared { background: #331f47; color: #d8b4fe; }
     .pill-l0 { background: var(--surface-3); color: var(--text-muted); }
@@ -208,7 +275,8 @@
       background: var(--surface);
       color: var(--text-muted);
       border-radius: 99px;
-      padding: 5px 12px; font-size: 12.5px; font-weight: 600;
+      min-height: 34px;
+      padding: 5px 13px; font-size: 12.5px; font-weight: 600;
       font-family: inherit; cursor: pointer; white-space: nowrap;
       transition: all 0.15s;
     }
@@ -221,6 +289,7 @@
       border: 1px solid var(--border);
       background: var(--surface); color: var(--text);
       border-radius: var(--radius-sm);
+      min-height: 40px;
       padding: 8px 13px; font-size: 13.5px; font-weight: 700;
       font-family: inherit; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -232,7 +301,7 @@
     .btn-gold { background: var(--gold-soft); color: var(--gold); border-color: transparent; }
     .btn-wait { background: var(--wait-soft); color: var(--wait); border-color: transparent; }
     .btn-danger { background: var(--btn-slip-bg); color: var(--btn-slip); border-color: transparent; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-sm { min-height: 34px; padding: 5px 10px; font-size: 12px; border-radius: 8px; }
     .btn-block { width: 100%; }
 
     /* Form Controls */
@@ -241,7 +310,7 @@
       background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 11px; font-family: inherit; font-size: 14px;
+      padding: 10px 11px; font-family: inherit; font-size: 14.5px;
       outline: none;
     }
     input:focus, select:focus, textarea:focus {
@@ -252,6 +321,16 @@
       display: block; font-size: 12.5px; font-weight: 700;
       color: var(--text-muted); margin-bottom: 4px;
     }
+    .search-wrap { position: relative; }
+    .search-wrap input { padding-left: 38px; }
+    .search-clear {
+      position: absolute; left: 6px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; border-radius: 50%;
+      border: none; background: var(--surface-3); color: var(--text-muted);
+      font-size: 13px; font-weight: 800; cursor: pointer;
+      display: none; align-items: center; justify-content: center;
+    }
+    .search-clear.show { display: inline-flex; }
 
     /* Review Card */
     .rev-card {
@@ -281,6 +360,15 @@
       margin: 7px 0;
       font-size: 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .integ-banner {
+      background: var(--gold-soft);
+      border-right: 3px solid var(--gold);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 7px 0;
+      font-size: 12.5px;
+      color: var(--text);
     }
     .bridge-box {
       font-size: 12.5px; color: var(--text-muted);
@@ -317,24 +405,24 @@
       font-size: 11.5px; font-weight: 800; color: var(--primary); margin-bottom: 4px;
     }
 
-    /* 3 Rating Buttons */
+    /* 3 Rating Buttons (Ergonomic >= 54px touch height) */
     .rate-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
       margin-top: 10px;
     }
     .rate-btn {
       border: 1px solid transparent;
-      border-radius: 11px; padding: 9px 5px;
+      border-radius: 12px; min-height: 56px; padding: 9px 5px;
       font-family: inherit; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
       transition: transform 0.1s;
     }
     .rate-btn:active { transform: scale(0.96); }
     .rate-btn .r-main { font-size: 13px; font-weight: 800; }
-    .rate-btn .r-sub { font-size: 10.5px; font-weight: 600; opacity: 0.9; text-align: center; line-height: 1.3; }
-    .rate-good { background: var(--btn-good-bg); color: var(--btn-good); border-color: rgba(21,128,61,0.2); }
-    .rate-med { background: var(--btn-med-bg); color: var(--btn-med); border-color: rgba(180,83,9,0.2); }
-    .rate-slip { background: var(--btn-slip-bg); color: var(--btn-slip); border-color: rgba(185,74,62,0.2); }
+    .rate-btn .r-sub { font-size: 10.5px; font-weight: 600; opacity: 0.92; text-align: center; line-height: 1.3; }
+    .rate-good { background: var(--btn-good-bg); color: var(--btn-good); border-color: rgba(21,128,61,0.22); }
+    .rate-med { background: var(--btn-med-bg); color: var(--btn-med); border-color: rgba(180,83,9,0.22); }
+    .rate-slip { background: var(--btn-slip-bg); color: var(--btn-slip); border-color: rgba(185,74,62,0.22); }
 
     /* Library Item Card */
     .lib-item {
@@ -353,7 +441,7 @@
       border-radius: var(--radius); padding: 12px; text-align: center;
       box-shadow: var(--shadow);
     }
-    .kpi-val { font-size: 24px; font-weight: 900; line-height: 1.2; }
+    .kpi-val { font-size: 23px; font-weight: 900; line-height: 1.2; }
     .kpi-lbl { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
 
     .chart-7d {
@@ -372,15 +460,30 @@
     .bar-rect.zero { background: var(--surface-3); }
     .bar-lbl { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; text-align: center; line-height: 1.2; }
 
+    .quality-strip {
+      display: flex; height: 8px; border-radius: 99px; overflow: hidden;
+      background: var(--surface-3); margin-top: 8px;
+    }
+    .q-good { background: var(--btn-good); }
+    .q-med { background: var(--btn-med); }
+    .q-slip { background: var(--btn-slip); }
+
+    .slip-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px;
+      margin-top: 7px; background: var(--surface-2);
+    }
+
     .map-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px;
       margin-top: 10px;
     }
     .map-cell {
       border: 1px solid var(--border); border-radius: 8px;
-      padding: 6px 4px; text-align: center; cursor: pointer;
+      min-height: 44px; padding: 6px 4px; text-align: center; cursor: pointer;
       font-size: 12px; font-weight: 700;
       background: var(--surface-2); color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .map-cell.l1 { background: var(--lvl1-soft); color: var(--lvl1); border-color: var(--lvl1); }
     .map-cell.l2 { background: var(--lvl2-soft); color: var(--lvl2); border-color: var(--lvl2); }
@@ -390,7 +493,7 @@
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
-      height: var(--nav-h);
+      min-height: var(--nav-h);
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid; grid-template-columns: repeat(4, 1fr);
@@ -400,6 +503,7 @@
     .nav-btn {
       background: transparent; border: none; color: var(--text-muted);
       font-family: inherit; font-size: 11px; font-weight: 700;
+      min-height: 58px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       cursor: pointer; position: relative;
     }
@@ -410,7 +514,7 @@
       background: var(--primary); border-radius: 0 0 4px 4px;
     }
     .nav-badge {
-      position: absolute; top: 6px; left: calc(50% - 22px);
+      position: absolute; top: 5px; left: calc(50% - 22px);
       background: var(--primary); color: #fff;
       font-size: 10px; font-weight: 800; padding: 0 5px; border-radius: 99px;
       min-width: 17px; text-align: center; line-height: 17px;
@@ -418,7 +522,7 @@
 
     /* Toast & Undo Bar */
     .toast {
-      position: fixed; bottom: calc(var(--nav-h) + 12px); left: 12px; right: 12px;
+      position: fixed; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 12px); left: 12px; right: 12px;
       max-width: 560px; margin: 0 auto; z-index: 60;
       background: #1a2e2b; color: #f6faf9;
       border-radius: 12px; padding: 10px 14px;
@@ -431,11 +535,11 @@
     .toast.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
     .toast-undo {
       background: var(--gold); color: #1b170b;
-      border: none; border-radius: 8px; padding: 5px 12px;
+      border: none; border-radius: 8px; min-height: 34px; padding: 5px 12px;
       font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* Modal */
+    /* Modal Bottom Sheet */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 80;
       background: rgba(10, 20, 18, 0.58);
@@ -449,31 +553,44 @@
       border-radius: 20px 20px 0 0;
       display: flex; flex-direction: column; overflow: hidden;
       box-shadow: 0 -6px 28px rgba(0,0,0,0.28);
+      animation: sheetUp 0.18s ease-out;
+    }
+    @keyframes sheetUp {
+      from { transform: translateY(24px); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-handle {
+      width: 40px; height: 4px; border-radius: 99px;
+      background: var(--border); margin: 8px auto 2px; flex-shrink: 0;
     }
     .modal-hdr {
-      padding: 13px 16px; border-bottom: 1px solid var(--border);
+      padding: 8px 16px 12px; border-bottom: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-weight: 800; font-size: 15px;
     }
     .modal-body {
-      padding: 14px 16px 24px; overflow-y: auto; flex: 1;
+      padding: 14px 16px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto; flex: 1;
+      overscroll-behavior: contain;
     }
     .page-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 10px; border: 1px solid var(--border); border-radius: 10px;
-      margin-bottom: 7px; background: var(--surface-2);
+      padding: 10px; border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 8px; background: var(--surface-2); flex-wrap: wrap;
     }
     .chunk-row {
       padding: 10px 11px; border: 1px solid var(--border); border-radius: 10px;
-      margin-bottom: 7px; background: var(--surface-2);
+      margin-bottom: 8px; background: var(--surface-2);
       border-right: 3px solid var(--lvl1);
     }
     .chunk-row.stab { border-right-color: var(--wait); }
     .lvl-btns { display: flex; gap: 4px; flex-shrink: 0; }
     .lvl-mini {
       border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
-      border-radius: 7px; padding: 4px 8px; font-size: 11.5px; font-weight: 700;
+      border-radius: 8px; min-height: 36px; min-width: 34px; padding: 5px 9px;
+      font-size: 12px; font-weight: 700;
       font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
     }
     .lvl-mini.sel-0 { background: var(--surface-3); color: var(--text); border-color: var(--text-muted); }
     .lvl-mini.sel-1 { background: var(--lvl1); color: #fff; border-color: var(--lvl1); }
@@ -489,49 +606,63 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .divider { height: 1px; background: var(--border); margin: 12px 0; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; direction: ltr; text-align: left; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">حافظ‌یار تمام نهج‌البلاغه</div>
-      <div class="brand-sub" id="todayDateLbl">...</div>
+      <div class="brand-sub">
+        <span id="todayDateLbl">...</span>
+        <span id="offlineBadge" class="offline-dot" style="display:none">آفلاین</span>
+      </div>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="hdrUndoBtn" onclick="doUndo()" disabled title="بازگشت آخرین اقدام">↺ بازگشت</button>
-      <button class="icon-btn" id="hdrThemeBtn" onclick="toggleTheme()" title="تغییر حالت شب و روز">☾</button>
+      <button class="icon-btn" id="hdrWakeBtn" onclick="toggleWakeLock()" style="display:none" title="نگه‌داشتن صفحه روشن هنگام مرور">💡</button>
+      <button class="icon-btn" id="hdrUndoBtn" onclick="doUndo()" disabled title="بازگشت آخرین اقدام" aria-label="بازگشت آخرین اقدام">↺ بازگشت</button>
+      <button class="icon-btn" id="hdrThemeBtn" onclick="cycleTheme()" title="تغییر تم روز / کاغذ گرم / شب" aria-label="تغییر تم">☾</button>
     </div>
   </header>
+
+  <div class="update-banner" id="updateBanner" role="status">
+    <span>نسخه جدید حافظ‌یار آماده اعمال است.</span>
+    <button class="btn btn-primary btn-sm" onclick="applyAppUpdate()">اعمال فوری ↻</button>
+  </div>
 
   <main class="main" id="appMain"></main>
 
   <nav class="bottom-nav" aria-label="منوی اصلی">
-    <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">
+    <button class="nav-btn active" data-tab="today" aria-current="page" onclick="switchTab('today')">
       <span class="nav-badge" id="todayBadge" style="display:none">0</span>
-      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
       <span>مرور امروز</span>
     </button>
     <button class="nav-btn" data-tab="library" onclick="switchTab('library')">
-      <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       <span>کتابخانه و شروع</span>
     </button>
     <button class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
-      <svg viewBox="0 0 24 24"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
       <span>نقشه ۷ باب</span>
     </button>
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>تنظیمات</span>
     </button>
   </nav>
 
-  <div class="toast" id="toastBar">
+  <div class="toast" id="toastBar" role="status" aria-live="polite">
     <span id="toastMsg"></span>
     <button class="toast-undo" id="toastUndoBtn" style="display:none" onclick="doUndo()">بازگشت</button>
   </div>
 
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" onclick="if(event.target===this) closeModal()">
     <div class="modal-sheet">
+      <div class="sheet-handle"></div>
       <div class="modal-hdr">
         <span id="modalTitle"></span>
         <button class="btn btn-sm" onclick="closeModal()">بستن ✕</button>
@@ -546,12 +677,14 @@
       'use strict';
       try {
 
-      const APP_VERSION = '1.1.0';
-      const SCHEMA_VERSION = 2;
+      const APP_VERSION = '1.2.0';
+      const SCHEMA_VERSION = 3;
       const STORAGE_KEY = 'hafezyar_tnb_state_v1';
       const LADDER_INTERVALS = [0, 1, 2, 3, 4]; // روزهای ۰، ۱، ۳، ۶ و ۱۰
       const MERGE_INTEGRATION_DAYS = 5; // دوره آغازین آزمون یکپارچگی کل صفحه پس از ادغام
       const STABILIZED_WAIT_DAYS = 10; // دوره یادآوری آرام قطعات تثبیت‌شده در انتظار تکمیل صفحه
+      const BACKUP_REMIND_DAYS = 7;
+      const BACKUP_REMIND_REVIEWS = 25;
 
       // ==================== 1. PERSIAN & JALALI UTILS ====================
       const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
@@ -708,13 +841,18 @@
         }
       });
 
-      // ==================== 3. STATE & MIGRATION (v1 -> v2) ====================
+      // ==================== 3. STATE & MIGRATION (v1 -> v2 -> v3) ====================
       function defaultState() {
         return {
           schemaVersion: SCHEMA_VERSION,
           appVersion: APP_VERSION,
+          meta: {
+            lastBackupAt: null,
+            reviewsSinceBackup: 0,
+            backupReminderDismissedAt: null
+          },
           settings: {
-            theme: 'light',
+            theme: 'light', // light | sepia | dark
             quotaMode: 'auto',
             quotaFixed: 10,
             autoNearCap: 8,
@@ -724,7 +862,9 @@
             filterLevel: 'ALL',
             arabicFontSize: 20,
             arabicLineHeight: 2.15,
-            hideMiftahInFar: false
+            hideMiftahInFar: false,
+            haptics: true,
+            keepAwake: false
           },
           units: {},
           dailyLog: {}
@@ -737,16 +877,21 @@
         const s = {
           schemaVersion: SCHEMA_VERSION,
           appVersion: APP_VERSION,
+          meta: Object.assign({}, def.meta, raw.meta || {}),
           settings: Object.assign({}, def.settings, raw.settings || {}),
           units: (raw.units && typeof raw.units === 'object') ? raw.units : {},
           dailyLog: (raw.dailyLog && typeof raw.dailyLog === 'object') ? raw.dailyLog : {}
         };
-        // ارتقای ایمن ساختار واحدها از نسخه ۱ به ۲ (بدون دست‌کاری داده‌های قبلی)
+        if (!['light','sepia','dark'].includes(s.settings.theme)) s.settings.theme = 'light';
+
         Object.keys(s.units).forEach(uid => {
           const u = s.units[uid];
           if (!u || typeof u !== 'object') return;
           if (!Array.isArray(u.chunks)) u.chunks = [];
           if (typeof u.chunksComplete !== 'boolean') u.chunksComplete = false;
+          if (typeof u.integrationPending !== 'boolean') {
+            u.integrationPending = !!(u.mergedAt && u.level === 2 && u.intervalDays === MERGE_INTEGRATION_DAYS && u.lastReviewed === u.mergedAt);
+          }
           u.chunks.forEach((c, idx) => {
             if (!c.cid) c.cid = 'c' + (idx + 1);
             if (c.status !== 'stabilized') c.status = 'ladder';
@@ -775,8 +920,15 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          showToast('خطا در ذخیره حافظه گوشی (فضا پر است؛ لطفاً بکاپ بگیرید).');
+          showToast('خطا در ذخیره حافظه گوشی (فضا پر است؛ لطفاً فوری بکاپ بگیرید).');
         }
+      }
+
+      function haptic(pattern) {
+        if (!state.settings.haptics) return;
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch (e) {}
       }
 
       const undoStack = [];
@@ -800,11 +952,59 @@
         saveState();
         applyThemeAndTypography();
         updateUndoUi();
-        render();
+        haptic(10);
+        render(true);
         showToast(`بازگشت انجام شد (${prev.label})`, false);
       };
 
-      // ==================== 4. CHUNK & ALGORITHM HELPERS ====================
+      // ==================== 4. WAKE LOCK & PERSISTENT STORAGE ====================
+      let wakeLockSentinel = null;
+      let isStoragePersisted = null;
+
+      async function syncWakeLock() {
+        const btn = document.getElementById('hdrWakeBtn');
+        if (!('wakeLock' in navigator)) {
+          if (btn) btn.style.display = 'none';
+          return;
+        }
+        if (btn) {
+          btn.style.display = 'inline-flex';
+          btn.classList.toggle('wake-on', !!state.settings.keepAwake);
+          btn.title = state.settings.keepAwake ? 'بیدار نگه‌داشتن صفحه فعال است (بزنید تا خاموش شود)' : 'روشن نگه‌داشتن صفحه هنگام مرور';
+        }
+        if (state.settings.keepAwake) {
+          try {
+            if (!wakeLockSentinel && document.visibilityState === 'visible') {
+              wakeLockSentinel = await navigator.wakeLock.request('screen');
+              wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+            }
+          } catch (e) {}
+        } else if (wakeLockSentinel) {
+          try { await wakeLockSentinel.release(); } catch (e) {}
+          wakeLockSentinel = null;
+        }
+      }
+
+      window.toggleWakeLock = function() {
+        state.settings.keepAwake = !state.settings.keepAwake;
+        saveState();
+        syncWakeLock();
+        haptic(12);
+        showToast(state.settings.keepAwake ? 'صفحه گوشی حین مطالعه روشن می‌ماند.' : 'حالت عادی خاموشی صفحه فعال شد.');
+        if (activeTab === 'settings') render(true);
+      };
+
+      if (navigator.storage && navigator.storage.persisted) {
+        navigator.storage.persisted().then(p => {
+          if (p) {
+            isStoragePersisted = true;
+          } else if (navigator.storage.persist) {
+            return navigator.storage.persist().then(granted => { isStoragePersisted = !!granted; });
+          }
+        }).catch(() => {});
+      }
+
+      // ==================== 5. CHUNK & ALGORITHM HELPERS ====================
       function defaultTotalLinesFor(meta) {
         return meta.partIndex === 1 ? 11 : 19;
       }
@@ -855,6 +1055,7 @@
             readingTraps: '',
             totalLines: 0,
             chunksComplete: false,
+            integrationPending: false,
             chunks: []
           };
         }
@@ -880,32 +1081,28 @@
         const u = state.units[uid];
         if (!u || !hasActiveChunks(u)) return false;
 
-        // تجمیع یادداشت‌های لغزش قطعات با برچسب شماره خط
         const chunkNotes = u.chunks
           .filter(c => c.slipNote && c.slipNote.trim())
           .map(c => `[${formatChunkLabel(c)}] ${c.slipNote.trim()}`);
         if (chunkNotes.length) {
           const existing = (u.slipNote || '').trim();
-          const mergedNote = existing ? (existing + ' | ' + chunkNotes.join(' | ')) : chunkNotes.join(' | ');
-          u.slipNote = mergedNote;
+          u.slipNote = existing ? (existing + ' | ' + chunkNotes.join(' | ')) : chunkNotes.join(' | ');
         }
-        // انتقال مفتاح قطعه اول اگر صفحه مفتاح ندارد
         if (!u.miftah) {
           const firstWithMiftah = u.chunks.find(c => c.miftah && c.miftah.trim());
           if (firstWithMiftah) u.miftah = firstWithMiftah.miftah.trim();
         }
-        // انتقال آمار مرور و لغزش قطعات به صفحه تا هیچ آماری گم نشود
         u.chunks.forEach(c => {
           u.reviewCount = (u.reviewCount || 0) + (c.reviewCount || 0);
           u.slipCount = (u.slipCount || 0) + (c.slipCount || 0);
         });
 
-        // ارتقا به سطح ۲ با دوره ۵ روزه «آزمون یکپارچگی کل صفحه»
         u.level = 2;
         u.ladderStep = 0;
         u.intervalDays = MERGE_INTEGRATION_DAYS;
         u.lastReviewed = today;
         u.mergedAt = today;
+        u.integrationPending = true;
         u.chunks = [];
         u.chunksComplete = false;
         return true;
@@ -1017,14 +1214,12 @@
               hint: 'یادآوری نزدیک (۵ روز)'
             };
           }
-          // لغزش در وضعیت تثبیت‌شده -> لغو موقت تثبیت و بازگشت به ترمیم پله ۴ (فردا)
           return {
             willMerge: false, status: 'ladder', ladderStep: 3, intervalDays: 1,
             hint: 'لغو تثبیت • ترمیم فردا'
           };
         }
 
-        // status === 'ladder' (نردبان ۵ پله‌ای قطعه)
         const step = c.ladderStep || 0;
         if (rating === 'good') {
           if (step < 4) {
@@ -1035,7 +1230,6 @@
               hint: `پله ${toFa(nextStep + 1)}/۵ (${toFa(nextInt)} روز بعد)`
             };
           }
-          // عبور از پله ۵
           if (isReadyForAutoMerge(u, c.cid)) {
             return {
               willMerge: true, status: 'stabilized', ladderStep: 4, intervalDays: MERGE_INTEGRATION_DAYS,
@@ -1087,7 +1281,6 @@
           if (st.filterBab !== 'ALL' && meta.bab !== st.filterBab) return;
 
           if (hasActiveChunks(u)) {
-            // حالت قطعه‌بندی سطری روی این صفحه فعال است
             if (st.filterLevel !== 'ALL' && st.filterLevel !== '1') return;
             u.chunks.forEach((c, cIdx) => {
               const info = getDueInfoForRecord(c, today);
@@ -1149,8 +1342,21 @@
         };
       }
 
-      // ==================== 5. UI STATE & INTERACTIONS ====================
+      function shouldShowBackupReminder() {
+        const activeCount = Object.values(state.units).filter(u => u.level > 0 || hasActiveChunks(u)).length;
+        if (activeCount === 0) return false;
+        const today = todayStr();
+        const m = state.meta || {};
+        if (m.backupReminderDismissedAt && daysBetween(m.backupReminderDismissedAt, today) < 3) return false;
+        if ((m.reviewsSinceBackup || 0) >= BACKUP_REMIND_REVIEWS) return true;
+        if (m.lastBackupAt && daysBetween(m.lastBackupAt, today) >= BACKUP_REMIND_DAYS && (m.reviewsSinceBackup || 0) > 0) return true;
+        if (!m.lastBackupAt && (m.reviewsSinceBackup || 0) >= 12) return true;
+        return false;
+      }
+
+      // ==================== 6. UI STATE, MODAL HISTORY & LIFECYCLE ====================
       let activeTab = 'today';
+      let lastRenderedDate = todayStr();
       let extraQuotaBoost = 0;
       const openDrawers = new Set();
       const hiddenMiftahs = new Set();
@@ -1162,32 +1368,122 @@
       let rangeFrom = '';
       let rangeTo = '';
       let rangeSkipActive = true;
+      let babMapFilter = 'ALL';
+      let pendingRestoreObj = null;
+      let searchDebounceTimer = null;
+
+      // Modal & Android Back Button integration
+      let modalIsOpen = false;
+      let modalPushedHistory = false;
+
+      function openModal(title, bodyHtml) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = bodyHtml;
+        document.getElementById('modalBody').scrollTop = 0;
+        document.getElementById('modalBackdrop').classList.add('open');
+        document.body.classList.add('modal-open');
+        if (!modalIsOpen) {
+          modalIsOpen = true;
+          try {
+            history.pushState({ hyModal: true }, '');
+            modalPushedHistory = true;
+          } catch (e) {
+            modalPushedHistory = false;
+          }
+        }
+      }
+
+      function closeModalInternal(fromPopState = false) {
+        if (!modalIsOpen) return;
+        modalIsOpen = false;
+        document.getElementById('modalBackdrop').classList.remove('open');
+        document.body.classList.remove('modal-open');
+        if (!fromPopState && modalPushedHistory) {
+          modalPushedHistory = false;
+          try { history.back(); } catch (e) {}
+        } else {
+          modalPushedHistory = false;
+        }
+      }
+
+      window.closeModal = function() {
+        closeModalInternal(false);
+      };
+
+      window.addEventListener('popstate', () => {
+        if (modalIsOpen) {
+          closeModalInternal(true);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalIsOpen) {
+          closeModalInternal(false);
+        }
+      });
+
+      // Midnight rollover & Wake Lock re-acquisition on return to app
+      function checkDayRollover() {
+        const nowDay = todayStr();
+        if (nowDay !== lastRenderedDate) {
+          lastRenderedDate = nowDay;
+          extraQuotaBoost = 0;
+          render(false);
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkDayRollover();
+          syncWakeLock();
+        }
+      });
+      window.addEventListener('focus', checkDayRollover);
+
+      function updateOnlineStatus() {
+        const el = document.getElementById('offlineBadge');
+        if (el) el.style.display = navigator.onLine ? 'none' : 'inline-flex';
+      }
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
 
       function applyThemeAndTypography() {
         const st = state.settings;
-        document.documentElement.setAttribute('data-theme', st.theme === 'dark' ? 'dark' : 'light');
+        const t = ['light','sepia','dark'].includes(st.theme) ? st.theme : 'light';
+        document.documentElement.setAttribute('data-theme', t);
         document.documentElement.style.setProperty('--ar-size', `${st.arabicFontSize}px`);
         document.documentElement.style.setProperty('--ar-lh', String(st.arabicLineHeight));
+
         const themeBtn = document.getElementById('hdrThemeBtn');
-        if (themeBtn) themeBtn.textContent = st.theme === 'dark' ? '☀' : '☾';
+        const icons = { light: '☀', sepia: '📜', dark: '☾' };
+        if (themeBtn) themeBtn.textContent = icons[t] || '☾';
+
         const metaColor = document.getElementById('metaThemeColor');
-        if (metaColor) metaColor.setAttribute('content', st.theme === 'dark' ? '#142220' : '#0f4c45');
+        const colors = { light: '#0a423b', sepia: '#2f433b', dark: '#142220' };
+        if (metaColor) metaColor.setAttribute('content', colors[t] || '#0a423b');
       }
 
-      window.toggleTheme = function() {
-        state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+      window.cycleTheme = function() {
+        const order = ['light', 'sepia', 'dark'];
+        const cur = order.indexOf(state.settings.theme);
+        state.settings.theme = order[(cur + 1) % order.length];
         saveState();
         applyThemeAndTypography();
-        if (activeTab === 'settings') render();
+        haptic(10);
+        const names = { light: 'حالت روز', sepia: 'حالت کاغذ گرم (مطالعه)', dark: 'حالت شب' };
+        showToast(names[state.settings.theme]);
+        if (activeTab === 'settings') render(true);
       };
 
       window.switchTab = function(tab) {
         activeTab = tab;
         document.querySelectorAll('.nav-btn').forEach(b => {
-          b.classList.toggle('active', b.dataset.tab === tab);
+          const isAct = b.dataset.tab === tab;
+          b.classList.toggle('active', isAct);
+          if (isAct) b.setAttribute('aria-current', 'page');
+          else b.removeAttribute('aria-current');
         });
         window.scrollTo({ top: 0, behavior: 'instant' });
-        render();
+        render(false);
       };
 
       let toastTimer = null;
@@ -1201,16 +1497,7 @@
         toastTimer = setTimeout(() => bar.classList.remove('show'), allowUndo ? 8000 : 3500);
       }
 
-      function openModal(title, bodyHtml) {
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalBody').innerHTML = bodyHtml;
-        document.getElementById('modalBackdrop').classList.add('open');
-      }
-      window.closeModal = function() {
-        document.getElementById('modalBackdrop').classList.remove('open');
-      };
-
-      // ==================== 6. CORE ACTIONS (UNITS & CHUNKS) ====================
+      // ==================== 7. CORE ACTIONS (UNITS & CHUNKS) ====================
       window.rateUnit = function(uid, rating) {
         const meta = UNIT_MAP[uid];
         const u = state.units[uid];
@@ -1226,14 +1513,19 @@
         u.lastReviewed = today;
         u.reviewCount = (u.reviewCount || 0) + 1;
         if (rating === 'slip') u.slipCount = (u.slipCount || 0) + 1;
+        if (u.integrationPending && rating === 'good') {
+          u.integrationPending = false;
+        }
 
         if (!state.dailyLog[today]) state.dailyLog[today] = { count: 0, good: 0, medium: 0, slip: 0 };
         state.dailyLog[today].count += 1;
         state.dailyLog[today][rating] = (state.dailyLog[today][rating] || 0) + 1;
+        state.meta.reviewsSinceBackup = (state.meta.reviewsSinceBackup || 0) + 1;
 
         openDrawers.delete(uid);
         saveState();
-        render();
+        haptic(rating === 'slip' ? [18, 35, 18] : 12);
+        render(true);
         showToast(`ص ${toFa(meta.page)} (${meta.item._shortLabel}): ${next.hint}`, true);
       };
 
@@ -1259,6 +1551,7 @@
         if (!state.dailyLog[today]) state.dailyLog[today] = { count: 0, good: 0, medium: 0, slip: 0 };
         state.dailyLog[today].count += 1;
         state.dailyLog[today][rating] = (state.dailyLog[today][rating] || 0) + 1;
+        state.meta.reviewsSinceBackup = (state.meta.reviewsSinceBackup || 0) + 1;
 
         const key = `${uid}#${cid}`;
         openDrawers.delete(key);
@@ -1266,12 +1559,41 @@
         let toastMsg = `ص ${toFa(meta.page)} (${cLbl}): ${next.hint}`;
         if (next.willMerge) {
           mergeUnitChunks(uid, today);
+          haptic([20, 40, 30]);
           toastMsg = `تبریک! همه قطعات ص ${toFa(meta.page)} تثبیت و به صفحه کامل ادغام شدند (آزمون یکپارچگی ${toFa(MERGE_INTEGRATION_DAYS)} روز بعد).`;
+        } else {
+          haptic(rating === 'slip' ? [18, 35, 18] : 12);
         }
 
         saveState();
-        render();
+        render(true);
         showToast(toastMsg, true);
+      };
+
+      window.requestSetUnitLevel = function(uid, targetLvl, reopenItemId = '') {
+        const u = state.units[uid];
+        if (u && hasActiveChunks(u)) {
+          const m = UNIT_MAP[uid];
+          const names = ['خروج از چرخه','سطح ۱ (صفحه کامل)','سطح ۲ (مرور فعال)','سطح ۳ (ملکه)'];
+          const html = `
+            <p>صفحه <strong>${toFa(m.page)}</strong> هم‌اکنون دارای <strong>${toFa(u.chunks.length)} قطعه سطری فعال</strong> است.</p>
+            <p class="muted">تغییر مستقیم سطح کل صفحه به «${names[targetLvl]}»، حالت قطعه‌ای این صفحه را می‌بندد. آیا مطمئن هستید؟</p>
+            <div class="row mt-12">
+              <button class="btn btn-danger" style="flex:1" onclick="confirmSetUnitLevel('${uid}',${targetLvl},'${reopenItemId}')">بله، تغییر سطح کل صفحه</button>
+              <button class="btn" onclick="${reopenItemId ? `openItemModal('${reopenItemId}')` : 'closeModal()'}">انصراف</button>
+            </div>
+          `;
+          openModal('تأیید تغییر وضعیت صفحه قطعه‌ای', html);
+          return;
+        }
+        setUnitLevel(uid, targetLvl, false);
+        if (reopenItemId) openItemModal(reopenItemId);
+      };
+
+      window.confirmSetUnitLevel = function(uid, targetLvl, reopenItemId = '') {
+        setUnitLevel(uid, targetLvl, false);
+        if (reopenItemId) openItemModal(reopenItemId);
+        else closeModal();
       };
 
       window.setUnitLevel = function(uid, targetLvl, silent = false) {
@@ -1281,9 +1603,9 @@
 
         const u = ensureUnitData(uid);
         u.level = targetLvl;
-        // تغییر مستقیم سطح کل صفحه، حالت قطعه‌ای را جمع می‌کند
         u.chunks = [];
         u.chunksComplete = false;
+        u.integrationPending = false;
 
         if (targetLvl === 0) {
           u.ladderStep = 0;
@@ -1306,7 +1628,8 @@
 
         if (!silent) {
           saveState();
-          render();
+          haptic(10);
+          render(true);
           const names = ['خارج از چرخه','حفظ جدید (نردبان)','مرور فعال','ملکه'];
           showToast(`ص ${toFa(meta.page)} به «${names[targetLvl]}» منتقل شد.`, true);
         }
@@ -1315,7 +1638,7 @@
       window.startNextPageOfItem = function(itemId) {
         const item = ITEM_MAP[itemId];
         if (!item) return;
-        const nextUid = item._unitIds.find(uid => !state.units[uid] || state.units[uid].level === 0);
+        const nextUid = item._unitIds.find(uid => !state.units[uid] || (state.units[uid].level === 0 && !hasActiveChunks(state.units[uid])));
         if (!nextUid) {
           showToast('همه صفحات این اثر در چرخه حفظ هستند.');
           return;
@@ -1326,17 +1649,14 @@
       window.startChunkedItem = function(itemId) {
         const item = ITEM_MAP[itemId];
         if (!item) return;
-        // اول سراغ برگ قطعه‌ایِ ناتمام برو؛ وگرنه اولین برگ شروع‌نشده
         let targetUid = item._unitIds.find(uid => {
           const u = state.units[uid];
           return u && hasActiveChunks(u) && !u.chunksComplete;
         });
         if (!targetUid) {
-          targetUid = item._unitIds.find(uid => !state.units[uid] || state.units[uid].level === 0);
+          targetUid = item._unitIds.find(uid => !state.units[uid] || (state.units[uid].level === 0 && !hasActiveChunks(state.units[uid])));
         }
-        if (!targetUid) {
-          targetUid = item._unitIds[0];
-        }
+        if (!targetUid) targetUid = item._unitIds[0];
         openPageChunksModal(targetUid);
       };
 
@@ -1356,25 +1676,26 @@
         let changed = 0;
         matched.forEach(m => {
           const cur = state.units[m.uid];
-          if (rangeSkipActive && targetLvl > 0 && cur && cur.level > 0) return;
+          if (rangeSkipActive && targetLvl > 0 && cur && (cur.level > 0 || hasActiveChunks(cur))) return;
           setUnitLevel(m.uid, targetLvl, true);
           changed++;
         });
         saveState();
-        render();
+        haptic(12);
+        render(true);
         showToast(`${toFa(changed)} واحد (از ص ${toFa(f)} تا ${toFa(t)}) به‌روزرسانی شد.`, true);
       };
 
       window.toggleDrawer = function(key) {
         if (openDrawers.has(key)) openDrawers.delete(key);
         else openDrawers.add(key);
-        render();
+        render(true);
       };
 
       window.toggleMiftahMask = function(key) {
         if (hiddenMiftahs.has(key)) hiddenMiftahs.delete(key);
         else hiddenMiftahs.add(key);
-        render();
+        render(true);
       };
 
       window.saveQuickNote = function(uid, cid = '') {
@@ -1390,11 +1711,18 @@
         }
         pruneUnitIfEmpty(uid);
         saveState();
+        haptic(10);
         showToast('یادداشت لغزش ذخیره شد.');
-        render();
+        render(true);
       };
 
-      // ==================== 7. PAGE CHUNKS MODAL (سطری ۳-۴ خطی) ====================
+      window.dismissBackupReminder = function() {
+        state.meta.backupReminderDismissedAt = todayStr();
+        saveState();
+        render(true);
+      };
+
+      // ==================== 8. PAGE CHUNKS MODAL (افزودن + ویرایش قطعه) ====================
       window.openPageChunksModal = function(uid) {
         const m = UNIT_MAP[uid];
         if (!m) return;
@@ -1403,7 +1731,6 @@
         const chunks = (u && u.chunks) || [];
         const isWholeFar = u && !hasActiveChunks(u) && u.level >= 2;
 
-        // محاسبه پیش‌فرض هوشمند برای قطعه بعدی
         const defTotal = st.totalLines;
         const nextFrom = chunks.length === 0 ? 1 : Math.min(defTotal, st.maxLine + 1);
         const nextTo = Math.min(defTotal, nextFrom + 3);
@@ -1428,9 +1755,12 @@
                     <strong>${formatChunkLabel(c)}</strong>
                     ${badge}
                   </div>
-                  <button class="btn btn-sm btn-danger" onclick="deleteChunk('${uid}','${c.cid}')" title="حذف این قطعه">حذف</button>
+                  <div class="row" style="gap:4px">
+                    <button class="btn btn-sm" onclick="openEditChunkModal('${uid}','${c.cid}')" title="ویرایش قطعه">✎ ویرایش</button>
+                    <button class="btn btn-sm btn-danger" onclick="deleteChunk('${uid}','${c.cid}')" title="حذف این قطعه">حذف</button>
+                  </div>
                 </div>
-                ${c.miftah ? `<div class="ar muted mt-8" style="font-size:14px">${escHtml(c.miftah)}</div>` : ''}
+                ${c.miftah ? `<div class="ar muted mt-8" style="font-size:14.5px">${escHtml(c.miftah)}</div>` : ''}
                 ${c.slipNote ? `<div class="note-strip mt-8"><strong>لغزش:</strong> ${escHtml(c.slipNote)}</div>` : ''}
                 <div class="muted" style="font-size:11.5px;margin-top:4px">
                   مرورها: ${toFa(c.reviewCount || 0)} | آخرین مرور: ${c.lastReviewed ? formatShamsiShort(c.lastReviewed) : 'آماده مرور امروز'}
@@ -1481,7 +1811,7 @@
                   </button>` : ''}
                 ${!allStab && st.complete ? `
                   <div class="muted mt-8" style="font-size:12px">
-                    پوشش صفحه کامل است؛ به‌محض عبور آخرین قطعه از پله ۵ نردبان، کل صفحه خودکار ادغام و با آزمون ${toFa(MERGE_INTEGRATION_DAYS)} روزه وارد سطح ۲ می‌شود.
+                    پوشش صفحه کامل است؛ به‌محض عبور آخرین قطعه از پله ۵ نردبان، کل صفحه خودکار ادغام و با آزمون یکپارچگی ${toFa(MERGE_INTEGRATION_DAYS)} روزه وارد سطح ۲ می‌شود.
                   </div>` : ''}
               </div>` : ''}
           </div>
@@ -1536,6 +1866,79 @@
         openModal(`قطعات سطری صفحه ${toFa(m.page)}`, html);
       };
 
+      window.openEditChunkModal = function(uid, cid) {
+        const m = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!m || !u || !hasActiveChunks(u)) return;
+        const c = u.chunks.find(x => x.cid === cid);
+        if (!c) return;
+
+        const html = `
+          <div class="card-soft" style="margin-bottom:10px">
+            <strong>ویرایش قطعه در صفحه ${toFa(m.page)}</strong>
+            <div class="muted" style="font-size:12px">سابقه مرور و پله نردبان این قطعه حفظ می‌شود.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div class="grid-2">
+              <div>
+                <label class="field-lbl">از خط</label>
+                <input type="number" inputmode="numeric" id="ech_from" min="0" max="40" value="${c.fromLine || 0}" />
+              </div>
+              <div>
+                <label class="field-lbl">تا خط</label>
+                <input type="number" inputmode="numeric" id="ech_to" min="0" max="40" value="${c.toLine || 0}" />
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer">
+              <input type="checkbox" id="ech_title" ${c.includeTitle ? 'checked' : ''} />
+              <span>شامل «عنوان اثر»</span>
+            </label>
+            <div>
+              <label class="field-lbl">مفتاح شروع قطعه</label>
+              <input type="text" class="ar" id="ech_miftah" value="${escHtml(c.miftah || '')}" />
+            </div>
+            <div>
+              <label class="field-lbl">یادداشت نقطه لغزش</label>
+              <textarea rows="2" id="ech_note">${escHtml(c.slipNote || '')}</textarea>
+            </div>
+            <div class="row mt-8">
+              <button class="btn btn-primary" style="flex:1" onclick="saveEditChunk('${uid}','${cid}')">ذخیره تغییرات قطعه</button>
+              <button class="btn" onclick="openPageChunksModal('${uid}')">بازگشت</button>
+            </div>
+          </div>
+        `;
+        openModal(`ویرایش قطعه — صفحه ${toFa(m.page)}`, html);
+      };
+
+      window.saveEditChunk = function(uid, cid) {
+        const m = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!m || !u || !hasActiveChunks(u)) return;
+        const c = u.chunks.find(x => x.cid === cid);
+        if (!c) return;
+
+        const fromLine = parseInt(toEn(document.getElementById('ech_from').value), 10);
+        const toLine = parseInt(toEn(document.getElementById('ech_to').value), 10);
+        const includeTitle = !!document.getElementById('ech_title').checked;
+        if (isNaN(fromLine) || isNaN(toLine) || fromLine < 0 || toLine < fromLine || (fromLine === 0 && toLine === 0 && !includeTitle)) {
+          showToast('شماره خطوط یا تیک عنوان معتبر نیست.');
+          return;
+        }
+        pushUndo(`ویرایش قطعه ص ${toFa(m.page)}`);
+        c.fromLine = fromLine;
+        c.toLine = toLine;
+        c.includeTitle = includeTitle;
+        c.miftah = (document.getElementById('ech_miftah').value || '').trim();
+        c.slipNote = (document.getElementById('ech_note').value || '').trim();
+        u.chunks.sort((a, b) => (a.fromLine - b.fromLine) || (a.toLine - b.toLine));
+
+        saveState();
+        haptic(10);
+        render(true);
+        openPageChunksModal(uid);
+        showToast('قطعه با موفقیت ویرایش شد.', true);
+      };
+
       window.syncLastChunkCheckbox = function() {
         const toEl = document.getElementById('ch_to');
         const totEl = document.getElementById('ch_total');
@@ -1571,6 +1974,7 @@
         pushUndo(`افزودن قطعه به ص ${toFa(m.page)}`);
         const u = ensureUnitData(uid);
         u.level = 1;
+        u.integrationPending = false;
         u.totalLines = (!isNaN(totalLines) && totalLines > 0) ? totalLines : defaultTotalLinesFor(m);
         if (isLast || (toLine > 0 && toLine >= u.totalLines)) {
           u.chunksComplete = true;
@@ -1585,7 +1989,7 @@
           status: 'ladder',
           ladderStep: 0,
           intervalDays: 0,
-          lastReviewed: null, // آماده مرور امروز (روز ۰ نردبان)
+          lastReviewed: null,
           addedAt: todayStr(),
           reviewCount: 0,
           slipCount: 0,
@@ -1596,7 +2000,8 @@
         u.chunks.sort((a, b) => (a.fromLine - b.fromLine) || (a.toLine - b.toLine));
 
         saveState();
-        render();
+        haptic(12);
+        render(true);
         openPageChunksModal(uid);
         showToast(`قطعه «${formatChunkLabel(newChunk)}» ص ${toFa(m.page)} وارد نردبان حفظ جدید شد.`, true);
       };
@@ -1616,7 +2021,8 @@
           pruneUnitIfEmpty(uid);
         }
         saveState();
-        render();
+        haptic(10);
+        render(true);
         openPageChunksModal(uid);
         showToast(`قطعه «${formatChunkLabel(target)}» حذف شد.`, true);
       };
@@ -1631,13 +2037,14 @@
         if (u.chunksComplete && isReadyForAutoMerge(u)) {
           mergeUnitChunks(uid, todayStr());
           saveState();
+          haptic([20, 40, 30]);
           closeModal();
-          render();
+          render(true);
           showToast(`همه قطعات ص ${toFa(m.page)} از قبل تثبیت شده بودند؛ صفحه یکپارچه و با آزمون ${toFa(MERGE_INTEGRATION_DAYS)} روزه وارد سطح ۲ شد.`, true);
           return;
         }
         saveState();
-        render();
+        render(true);
         openPageChunksModal(uid);
       };
 
@@ -1648,12 +2055,13 @@
         pushUndo(`ادغام قطعات ص ${toFa(m.page)}`);
         mergeUnitChunks(uid, todayStr());
         saveState();
+        haptic([20, 40, 30]);
         closeModal();
-        render();
+        render(true);
         showToast(`ص ${toFa(m.page)} به صفحه کامل ادغام شد (آزمون یکپارچگی ${toFa(MERGE_INTEGRATION_DAYS)} روز بعد).`, true);
       };
 
-      // ==================== 8. MODALS (ITEM PAGES, EDIT CONTENT, JSON IMPORT, BAB MAP) ====================
+      // ==================== 9. MODALS (ITEM PAGES, EDIT CONTENT, JSON IMPORT, BAB MAP) ====================
       window.openItemModal = function(itemId) {
         const item = ITEM_MAP[itemId];
         if (!item) return;
@@ -1667,7 +2075,7 @@
           const hasText = u && (u.miftah || u.arabicText || u.slipNote);
           rows += `
             <div class="page-row">
-              <div style="min-width:0">
+              <div style="min-width:0;flex:1">
                 <div class="row" style="gap:5px">
                   <strong>صفحه ${toFa(m.page)}</strong>
                   <span class="muted" style="font-size:11.5px">(برگ ${toFa(m.partIndex)} از ${toFa(m.totalParts)})</span>
@@ -1682,7 +2090,7 @@
                 <button class="lvl-mini" style="background:var(--lvl1-soft);color:var(--lvl1);border-color:transparent" onclick="openPageChunksModal('${uid}')" title="حفظ قطعه‌ای ۳-۴ خطی">✂ قطعات</button>
                 <button class="lvl-mini" onclick="openEditUnitModal('${uid}')" title="ویرایش متن و یادداشت">✎</button>
                 <div class="lvl-btns">
-                  ${[0,1,2,3].map(l => `<button class="lvl-mini ${lvl===l ? 'sel-'+l : ''}" onclick="setUnitLevel('${uid}',${l}); openItemModal('${itemId}')">${l===0?'۰':toFa(l)}</button>`).join('')}
+                  ${[0,1,2,3].map(l => `<button class="lvl-mini ${lvl===l ? 'sel-'+l : ''}" onclick="requestSetUnitLevel('${uid}',${l},'${itemId}')">${l===0?'۰':toFa(l)}</button>`).join('')}
                 </div>
               </div>
             </div>`;
@@ -1714,7 +2122,8 @@
         pushUndo(`تغییر سطح کل ${item._shortLabel}`);
         item._unitIds.forEach(uid => setUnitLevel(uid, targetLvl, true));
         saveState();
-        render();
+        haptic(12);
+        render(true);
         openItemModal(itemId);
         showToast(`کل ${item._shortLabel} (${toFa(item._unitIds.length)} برگ) به‌روزرسانی شد.`, true);
       };
@@ -1784,8 +2193,9 @@
         u.slipNote = document.getElementById('ed_note').value.trim();
         pruneUnitIfEmpty(uid);
         saveState();
+        haptic(10);
         closeModal();
-        render();
+        render(true);
         showToast(`محتوای صفحه ${toFa(m.page)} ذخیره شد.`, true);
       };
 
@@ -1884,41 +2294,62 @@
           return;
         }
         saveState();
+        haptic(15);
         closeModal();
-        render();
+        render(true);
         showToast(`محتوای ${toFa(matched)} برگ با موفقیت ثبت شد${skipped ? ` (${toFa(skipped)} مورد نامنطبق)` : ''}.`, true);
       };
 
-      window.openBabMapModal = function(babId) {
+      window.openBabMapModal = function(babId, filterMode = null) {
         const bab = BAB_MAP[babId];
         if (!bab) return;
-        const babUnits = ALL_UNITS.filter(m => m.bab === babId);
-        let cells = '';
-        babUnits.forEach(m => {
+        if (filterMode !== null) babMapFilter = filterMode;
+        else babMapFilter = 'ALL';
+
+        const allBabUnits = ALL_UNITS.filter(m => m.bab === babId);
+        const filteredUnits = allBabUnits.filter(m => {
           const u = state.units[m.uid];
-          const lvl = (u && u.level) || 0;
+          const effLvl = u ? (hasActiveChunks(u) ? 1 : (u.level || 0)) : 0;
+          if (babMapFilter === 'ACTIVE') return effLvl > 0;
+          if (babMapFilter === '1') return effLvl === 1;
+          if (babMapFilter === '2') return effLvl === 2;
+          if (babMapFilter === '3') return effLvl === 3;
+          return true;
+        });
+
+        let cells = '';
+        filteredUnits.forEach(m => {
+          const u = state.units[m.uid];
+          const lvl = u ? (hasActiveChunks(u) ? 1 : (u.level || 0)) : 0;
           cells += `
-            <div class="map-cell l${lvl}" onclick="closeModal(); openItemModal('${m.itemId}')" title="${escHtml(m.item._shortLabel)} — ص ${toFa(m.page)}">
+            <div class="map-cell l${lvl}" onclick="openItemModal('${m.itemId}')" title="${escHtml(m.item._shortLabel)} — ص ${toFa(m.page)}">
               ${toFa(m.page)}
               <small>${m.item._kindFa.slice(0,4)} ${toFa(m.item.n)}</small>
             </div>`;
         });
+
         const html = `
-          <div class="row" style="margin-bottom:8px">
-            <span class="pill pill-l0">۰: خارج</span>
-            <span class="pill pill-l1">۱: نردبان/قطعه‌ای</span>
-            <span class="pill pill-l2">۲: فعال</span>
-            <span class="pill pill-l3">۳: ملکه</span>
+          <div class="chips-scroll" style="margin-bottom:8px">
+            ${[
+              ['ALL', `همه (${toFa(allBabUnits.length)})`],
+              ['ACTIVE', 'در چرخه'],
+              ['1', 'نردبان / قطعه‌ای'],
+              ['2', 'فعال'],
+              ['3', 'ملکه']
+            ].map(([v,lbl]) => `<button class="chip ${babMapFilter===v?'active':''}" onclick="openBabMapModal('${babId}','${v}')">${lbl}</button>`).join('')}
           </div>
-          <div class="muted" style="font-size:12px">روی هر صفحه بزنید تا جزئیات و مدیریت قطعات آن اثر باز شود (${toFa(babUnits.length)} برگ).</div>
-          <div class="map-grid">${cells}</div>
+          <div class="muted" style="font-size:12px">روی هر صفحه بزنید تا مدیریت برگ‌ها و قطعات همان اثر باز شود (${toFa(filteredUnits.length)} برگ).</div>
+          ${filteredUnits.length ? `<div class="map-grid">${cells}</div>` : '<div class="empty-state"><p class="muted">برگی در این فیلتر وجود ندارد.</p></div>'}
         `;
         openModal(`نقشه برگ‌های ${bab.title}`, html);
       };
 
-      // ==================== 9. RENDERERS ====================
-      function render() {
-        document.getElementById('todayDateLbl').textContent = formatShamsi(todayStr(), true);
+      // ==================== 10. RENDERERS ====================
+      function render(preserveScroll = false) {
+        const prevY = preserveScroll ? window.scrollY : 0;
+        lastRenderedDate = todayStr();
+        document.getElementById('todayDateLbl').textContent = formatShamsi(lastRenderedDate, true);
+        updateOnlineStatus();
         updateUndoUi();
 
         const q = buildTodayQueues();
@@ -1935,6 +2366,10 @@
         else if (activeTab === 'library') main.innerHTML = renderLibraryTab();
         else if (activeTab === 'stats') main.innerHTML = renderStatsTab();
         else main.innerHTML = renderSettingsTab();
+
+        if (preserveScroll && prevY > 0) {
+          requestAnimationFrame(() => window.scrollTo(0, prevY));
+        }
       }
 
       function renderReviewCard(entry) {
@@ -1946,6 +2381,7 @@
         const isOpen = openDrawers.has(key);
 
         const isWaitingChunk = isChunk && chunk.status === 'stabilized';
+        const isIntegrationTest = !isChunk && u.level === 2 && !!u.integrationPending;
         const effectiveFar = isWaitingChunk || (!isChunk && u.level >= 2);
         const defaultHideMiftah = (state.settings.hideMiftahInFar && effectiveFar);
         const isMasked = defaultHideMiftah ? !hiddenMiftahs.has(key) : hiddenMiftahs.has(key);
@@ -1993,6 +2429,7 @@
               <div class="row" style="gap:5px">
                 <span class="pill pill-page">ص ${toFa(meta.page)}</span>
                 ${isChunk ? `<span class="pill pill-chunk">✂ ${formatChunkLabel(chunk)}</span>` : ''}
+                ${isIntegrationTest ? '<span class="pill pill-integ">آزمون یکپارچگی</span>' : ''}
                 ${meta.isSharedPage ? '<span class="pill pill-shared">مشترک</span>' : ''}
                 <span class="pill">${meta.item._shortLabel}${meta.totalParts > 1 ? ` (${toFa(meta.partIndex)}/${toFa(meta.totalParts)})` : ''}</span>
               </div>
@@ -2003,10 +2440,15 @@
             ${u.stationTitle ? `<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:3px">${escHtml(u.stationTitle)}</div>` : ''}
             <div class="rev-meta">${ageText}</div>
 
+            ${isIntegrationTest ? `
+              <div class="integ-banner">
+                <strong>اولین مرور یکپارچه پس از ادغام قطعات:</strong> کل صفحه را یکسره بخوانید و مخصوصاً روی نقاط اتصال قطعات تمرکز کنید.
+              </div>` : ''}
+
             ${isChunk ? `
               <div class="chunk-status-bar">
-                <span>وضعیت صفحه ${toFa(meta.page)}: <strong>${toFa(cst.stabilized)}/${toFa(cst.total)}</strong> تثبیت‌شده • تا خط ${toFa(cst.maxLine)} از ${toFa(cst.totalLines)}${cst.complete ? ' (کامل ✓)' : ''}</span>
-                <button class="btn btn-sm btn-soft" style="padding:3px 8px;font-size:11.5px" onclick="openPageChunksModal('${uid}')">${cst.complete ? 'مدیریت قطعات' : '+ قطعه بعدی'}</button>
+                <span>وضعیت ص ${toFa(meta.page)}: <strong>${toFa(cst.stabilized)}/${toFa(cst.total)}</strong> تثبیت • تا خط ${toFa(cst.maxLine)}/${toFa(cst.totalLines)}${cst.complete ? ' (کامل ✓)' : ''}</span>
+                <button class="btn btn-sm btn-soft" onclick="openPageChunksModal('${uid}')">${cst.complete ? 'مدیریت قطعات' : '+ قطعه بعدی'}</button>
               </div>` : ''}
 
             ${u.bridge ? `<div class="bridge-box"><strong>پل گذار:</strong> ${escHtml(u.bridge)}</div>` : ''}
@@ -2023,7 +2465,9 @@
               <button class="btn btn-sm btn-soft" onclick="toggleDrawer('${key}')">
                 ${isOpen ? '▲ بستن متن و یادداشت' : '▼ متن، ترجمه و یادداشت'}
               </button>
-              <button class="btn btn-sm" onclick="openEditUnitModal('${uid}')">✎ ویرایش محتوا</button>
+              ${isChunk
+                ? `<button class="btn btn-sm" onclick="openEditChunkModal('${uid}','${cid}')">✎ ویرایش قطعه</button>`
+                : `<button class="btn btn-sm" onclick="openEditUnitModal('${uid}')">✎ ویرایش محتوا</button>`}
             </div>
 
             ${isOpen ? `
@@ -2032,7 +2476,7 @@
                   <div class="drawer-block">
                     <div class="drawer-lbl">متن عربی (صفحه ${toFa(meta.page)})</div>
                     <div class="ar ar-body">${formatArabicHtml(u.arabicText)}</div>
-                  </div>` : '<div class="muted" style="margin-bottom:8px;font-size:12.5px">متن عربی برای این صفحه ثبت نشده (حالت کتاب‌محور؛ از روی چاپ بیروت مرور کنید یا از «ویرایش محتوا» / بسته JSON بیفزایید).</div>'}
+                  </div>` : '<div class="muted" style="margin-bottom:8px;font-size:12.5px">متن عربی برای این صفحه ثبت نشده (حالت کتاب‌محور؛ از روی چاپ بیروت مرور کنید یا از بسته JSON بیفزایید).</div>'}
                 ${u.translation ? `
                   <div class="drawer-block">
                     <div class="drawer-lbl">ترجمه و مغزِ کلام</div>
@@ -2052,7 +2496,10 @@
                 </div>
                 <div class="row mt-8" style="justify-content:space-between">
                   <span class="muted" style="font-size:11.5px">تعداد مرور: ${toFa(rec.reviewCount || 0)} | لغزش‌ها: ${toFa(rec.slipCount || 0)}</span>
-                  <button class="btn btn-sm" onclick="openItemModal('${meta.itemId}')">همه برگ‌های اثر</button>
+                  <div class="row" style="gap:5px">
+                    ${isChunk ? `<button class="btn btn-sm" onclick="openEditUnitModal('${uid}')">متن صفحه</button>` : ''}
+                    <button class="btn btn-sm" onclick="openItemModal('${meta.itemId}')">همه برگ‌های اثر</button>
+                  </div>
                 </div>
               </div>` : ''}
 
@@ -2081,7 +2528,22 @@
         const pct = Math.min(100, Math.round((q.doneToday / targetToday) * 100));
         const hiddenRemaining = Math.max(0, q.totalDue - shownCount);
 
-        let html = `
+        let html = '';
+
+        if (shouldShowBackupReminder()) {
+          html += `
+            <div class="reminder-card">
+              <div class="row-between">
+                <span><strong>یادآور پشتیبان:</strong> از آخرین بکاپ شما ${toFa(state.meta.reviewsSinceBackup || 0)} مرور گذشته است؛ برای امنیت محفوظات یک کپی ۱۰ ثانیه‌ای بگیرید.</span>
+                <div class="row" style="gap:5px;margin-top:6px">
+                  <button class="btn btn-primary btn-sm" onclick="copyBackupJson()">کپی فوری JSON</button>
+                  <button class="btn btn-sm" onclick="dismissBackupReminder()">بعداً</button>
+                </div>
+              </div>
+            </div>`;
+        }
+
+        html += `
           <section class="card">
             <div class="row-between" style="margin-bottom:7px">
               <div>
@@ -2093,8 +2555,8 @@
             <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
             ${hiddenRemaining > 0 ? `
               <div class="row-between mt-8">
-                <span class="muted" style="font-size:12px">${toFa(hiddenRemaining)} مورد دیگر در صف انتظار آرام هستند (بدون فشار و بدهی).</span>
-                <button class="btn btn-sm btn-soft" onclick="boostTodayQuota()">+۵ مورد بیشتر</button>
+                <span class="muted" style="font-size:12px">${toFa(hiddenRemaining)} مورد سررسیدشده دیگر در صف انتظار آرام هستند.</span>
+                <button class="btn btn-sm btn-soft" onclick="boostTodayQuota()">+۵ مورد دیگر از صف</button>
               </div>` : ''}
           </section>
 
@@ -2104,7 +2566,7 @@
                 <button class="chip ${st.sortMode==='continuity'?'active':''}" onclick="setSortMode('continuity')">پیوستگی متن</button>
                 <button class="chip ${st.sortMode==='urgency'?'active':''}" onclick="setSortMode('urgency')">بیشترین فوریت</button>
               </div>
-              <select style="width:auto;min-width:140px;padding:5px 9px;font-size:12.5px" onchange="setFilterBab(this.value)">
+              <select style="width:auto;min-width:140px;padding:6px 9px;font-size:12.5px" aria-label="فیلتر باب" onchange="setFilterBab(this.value)">
                 <option value="ALL" ${st.filterBab==='ALL'?'selected':''}>همه ۷ باب</option>
                 ${CAT.babs.map(b => `<option value="${b.id}" ${st.filterBab===b.id?'selected':''}>${b.title}</option>`).join('')}
               </select>
@@ -2138,7 +2600,7 @@
               <h3 style="margin:4px 0">مرور امروز با آرامش تکمیل شد</h3>
               <p class="muted">
                 ${q.doneToday > 0 ? `تا این لحظه ${toFa(q.doneToday)} مرور انجام داده‌اید.` : 'در فیلتر فعلی مورد سررسیدشده‌ای برای امروز وجود ندارد.'}
-                ${hiddenRemaining > 0 ? ' اگر انرژی بیشتری دارید می‌توانید ۵ مورد دیگر باز کنید.' : ''}
+                ${hiddenRemaining > 0 ? ' اگر انرژی بیشتری دارید می‌توانید ۵ مورد دیگر از صف سررسیدشده‌ها باز کنید.' : ''}
               </p>
               <div class="row" style="justify-content:center;margin-top:10px">
                 <button class="btn btn-soft" onclick="switchTab('library')">افزودن قطعه یا صفحه جدید</button>
@@ -2171,13 +2633,13 @@
         return html;
       }
 
-      window.setSortMode = function(m) { state.settings.sortMode = m; saveState(); render(); };
-      window.setFilterBab = function(b) { state.settings.filterBab = b; saveState(); render(); };
-      window.setFilterLevel = function(l) { state.settings.filterLevel = l; saveState(); render(); };
-      window.resetTodayFilters = function() { state.settings.filterBab = 'ALL'; state.settings.filterLevel = 'ALL'; saveState(); render(); };
-      window.boostTodayQuota = function() { extraQuotaBoost += 5; render(); };
+      window.setSortMode = function(m) { state.settings.sortMode = m; saveState(); render(true); };
+      window.setFilterBab = function(b) { state.settings.filterBab = b; saveState(); render(true); };
+      window.setFilterLevel = function(l) { state.settings.filterLevel = l; saveState(); render(true); };
+      window.resetTodayFilters = function() { state.settings.filterBab = 'ALL'; state.settings.filterLevel = 'ALL'; saveState(); render(false); };
+      window.boostTodayQuota = function() { extraQuotaBoost += 5; render(true); };
 
-      // --- Tab 2: Library ---
+      // --- Tab 2: Library (with flicker-free partial list updates) ---
       function getRangePreviewHtml() {
         const f = parseInt(toEn(rangeFrom), 10);
         const t = parseInt(toEn(rangeTo || rangeFrom), 10);
@@ -2197,9 +2659,9 @@
           </div>`;
       }
 
-      function renderLibraryTab() {
+      function getFilteredLibraryItems() {
         const qNorm = normalizeAr(libQuery);
-        const filtered = CAT.items.filter(item => {
+        return CAT.items.filter(item => {
           if (libBab !== 'ALL' && item.bab !== libBab) return false;
           if (qNorm) {
             const numSearch = parseInt(qNorm, 10);
@@ -2214,9 +2676,31 @@
           }
           return true;
         });
+      }
 
+      function renderLibraryListHtml(filtered) {
         const shown = filtered.slice(0, libLimit);
+        if (filtered.length === 0) {
+          return '<div class="card empty-state"><p class="muted">اثری با این جستجو پیدا نشد.</p></div>';
+        }
+        return shown.map(renderLibraryItemCard).join('') +
+          (filtered.length > libLimit
+            ? `<button class="btn btn-soft btn-block mt-8" onclick="loadMoreLib()">نمایش موارد بیشتر (${toFa(filtered.length - libLimit)} اثر دیگر)</button>`
+            : '');
+      }
 
+      function updateLibraryListOnly() {
+        const filtered = getFilteredLibraryItems();
+        const wrap = document.getElementById('libListWrap');
+        const cnt = document.getElementById('libCountLbl');
+        const clr = document.getElementById('libSearchClearBtn');
+        if (wrap) wrap.innerHTML = renderLibraryListHtml(filtered);
+        if (cnt) cnt.textContent = `${toFa(filtered.length)} اثر`;
+        if (clr) clr.classList.toggle('show', libQuery.length > 0);
+      }
+
+      function renderLibraryTab() {
+        const filtered = getFilteredLibraryItems();
         return `
           <section class="card">
             <div class="row-between" style="margin-bottom:8px">
@@ -2247,7 +2731,10 @@
           </section>
 
           <section class="card" style="padding:11px 12px">
-            <input type="text" id="libSearchInp" value="${escHtml(libQuery)}" oninput="onLibSearch(this.value)" placeholder="جستجو در ۳۵۴ اثر (عنوان، نام، شماره یا شماره صفحه مثل ۱۲۴۱)..." />
+            <div class="search-wrap">
+              <input type="text" id="libSearchInp" value="${escHtml(libQuery)}" oninput="onLibSearch(this.value)" placeholder="جستجو در ۳۵۴ اثر (عنوان، نام، شماره یا صفحه مثل ۱۲۴۱)..." />
+              <button class="search-clear ${libQuery ? 'show' : ''}" id="libSearchClearBtn" onclick="clearLibSearch()" aria-label="پاک کردن جستجو">✕</button>
+            </div>
             <div class="chips-scroll mt-8">
               <button class="chip ${libBab==='ALL'?'active':''}" onclick="setLibBab('ALL')">همه (${toFa(CAT.items.length)})</button>
               ${CAT.babs.map(b => `<button class="chip ${libBab===b.id?'active':''}" onclick="setLibBab('${b.id}')">${b.shortTitle}</button>`).join('')}
@@ -2258,16 +2745,14 @@
                   ['ALL','همه'],
                   ['unstarted','شروع‌نشده'],
                   ['started','دارای حفظ']
-                ].map(([v,lbl]) => `<button class="chip ${libStatus===v?'active':''}" style="padding:3px 10px;font-size:11.5px" onclick="setLibStatus('${v}')">${lbl}</button>`).join('')}
+                ].map(([v,lbl]) => `<button class="chip ${libStatus===v?'active':''}" style="min-height:30px;padding:3px 10px;font-size:11.5px" onclick="setLibStatus('${v}')">${lbl}</button>`).join('')}
               </div>
-              <span class="muted" style="font-size:12px">${toFa(filtered.length)} اثر</span>
+              <span class="muted" id="libCountLbl" style="font-size:12px">${toFa(filtered.length)} اثر</span>
             </div>
           </section>
 
           <div id="libListWrap">
-            ${shown.map(renderLibraryItemCard).join('')}
-            ${filtered.length > libLimit ? `<button class="btn btn-soft btn-block mt-8" onclick="loadMoreLib()">نمایش موارد بیشتر (${toFa(filtered.length - libLimit)} اثر دیگر)</button>` : ''}
-            ${filtered.length === 0 ? '<div class="card empty-state"><p class="muted">اثری با این جستجو پیدا نشد.</p></div>' : ''}
+            ${renderLibraryListHtml(filtered)}
           </div>
         `;
       }
@@ -2323,47 +2808,101 @@
       window.onLibSearch = function(val) {
         libQuery = val;
         libLimit = 35;
-        const inp = document.getElementById('libSearchInp');
-        const pos = inp ? inp.selectionStart : val.length;
-        render();
-        const inp2 = document.getElementById('libSearchInp');
-        if (inp2) { inp2.focus(); inp2.setSelectionRange(pos, pos); }
+        const clr = document.getElementById('libSearchClearBtn');
+        if (clr) clr.classList.toggle('show', val.length > 0);
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(updateLibraryListOnly, 110);
       };
-      window.setLibBab = function(b) { libBab = b; libLimit = 35; render(); };
-      window.setLibStatus = function(s) { libStatus = s; libLimit = 35; render(); };
-      window.loadMoreLib = function() { libLimit += 40; render(); };
+      window.clearLibSearch = function() {
+        libQuery = '';
+        libLimit = 35;
+        const inp = document.getElementById('libSearchInp');
+        if (inp) { inp.value = ''; inp.focus(); }
+        updateLibraryListOnly();
+      };
+      window.setLibBab = function(b) { libBab = b; libLimit = 35; render(false); };
+      window.setLibStatus = function(s) { libStatus = s; libLimit = 35; render(false); };
+      window.loadMoreLib = function() { libLimit += 40; updateLibraryListOnly(); };
 
-      // --- Tab 3: Stats & 7-Bab Map ---
+      // --- Tab 3: Stats, Streak, Quality & Slip Watchlist ---
+      function calcDailyStreak() {
+        const today = todayStr();
+        let streak = 0;
+        let check = today;
+        const hasToday = (state.dailyLog[today] && state.dailyLog[today].count > 0);
+        if (!hasToday) check = addDaysStr(today, -1);
+        for (let i = 0; i < 4000; i++) {
+          const dLog = state.dailyLog[check];
+          if (dLog && dLog.count > 0) {
+            streak++;
+            check = addDaysStr(check, -1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
       function renderStatsTab() {
         let c1 = 0, c2 = 0, c3 = 0, activeChunksCnt = 0, stabChunksCnt = 0, totalReviews = 0;
-        Object.values(state.units).forEach(u => {
+        const slipList = [];
+
+        ALL_UNITS.forEach(m => {
+          const u = state.units[m.uid];
+          if (!u) return;
           if (hasActiveChunks(u)) {
             c1++;
             u.chunks.forEach(c => {
               activeChunksCnt++;
               if (c.status === 'stabilized') stabChunksCnt++;
               totalReviews += (c.reviewCount || 0);
+              if ((c.slipCount || 0) > 0) {
+                slipList.push({
+                  uid: m.uid, itemId: m.itemId, page: m.page,
+                  label: `${m.item._shortLabel} • ${formatChunkLabel(c)}`,
+                  slips: c.slipCount, note: c.slipNote || '', isChunk: true
+                });
+              }
             });
           } else if (u.level === 1) c1++;
           else if (u.level === 2) c2++;
           else if (u.level === 3) c3++;
+
           totalReviews += (u.reviewCount || 0);
+          if (!hasActiveChunks(u) && u.level > 0 && (u.slipCount || 0) > 0) {
+            slipList.push({
+              uid: m.uid, itemId: m.itemId, page: m.page,
+              label: m.item._shortLabel,
+              slips: u.slipCount, note: u.slipNote || '', isChunk: false
+            });
+          }
         });
+
+        slipList.sort((a, b) => b.slips - a.slips);
+        const topSlips = slipList.slice(0, 8);
+
         const active = c1 + c2 + c3;
         const totalUnits = ALL_UNITS.length;
         const pctBook = ((active / totalUnits) * 100).toFixed(1);
+        const streak = calcDailyStreak();
 
         const today = todayStr();
         const days7 = [];
-        let max7 = 1;
+        let max7 = 1, g7 = 0, m7 = 0, s7 = 0;
         for (let i = 6; i >= 0; i--) {
           const ds = addDaysStr(today, -i);
-          const cnt = (state.dailyLog[ds] && state.dailyLog[ds].count) || 0;
+          const log = state.dailyLog[ds] || {};
+          const cnt = log.count || 0;
+          g7 += log.good || 0;
+          m7 += log.medium || 0;
+          s7 += log.slip || 0;
           if (cnt > max7) max7 = cnt;
           const [y, m, d] = ds.split('-').map(Number);
           const wd = FA_WEEKDAYS[new Date(y, m - 1, d).getDay()].slice(0, 3);
           days7.push({ ds, cnt, wd, short: formatShamsiShort(ds) });
         }
+        const tot7 = g7 + m7 + s7;
+        const fluencyPct = tot7 > 0 ? Math.round((g7 / tot7) * 100) : 0;
 
         const renderChapterBabs = (chapterCode, chapterTitle) => {
           const babs = CAT.babs.filter(b => b.chapter === chapterCode);
@@ -2414,23 +2953,23 @@
               <div class="kpi-lbl">برگ در چرخه (از ${toFa(totalUnits)} — ${toFa(pctBook)}٪)</div>
             </div>
             <div class="kpi">
+              <div class="kpi-val" style="color:var(--gold)">${toFa(streak)} روز</div>
+              <div class="kpi-lbl">تداوم روزانه (استریک)</div>
+            </div>
+            <div class="kpi">
               <div class="kpi-val" style="color:var(--lvl1)">${toFa(c1)}</div>
-              <div class="kpi-lbl">حفظ جدید / قطعه‌ای${activeChunksCnt ? ` (${toFa(activeChunksCnt)} قطعه • ${toFa(stabChunksCnt)} تثبیت)` : ''}</div>
+              <div class="kpi-lbl">نردبان / قطعه‌ای${activeChunksCnt ? ` (${toFa(activeChunksCnt)} قطعه • ${toFa(stabChunksCnt)} تثبیت)` : ''}</div>
             </div>
             <div class="kpi">
-              <div class="kpi-val" style="color:var(--lvl2)">${toFa(c2)}</div>
-              <div class="kpi-lbl">مرور فعال (سطح ۲)</div>
-            </div>
-            <div class="kpi">
-              <div class="kpi-val" style="color:var(--lvl3)">${toFa(c3)}</div>
-              <div class="kpi-lbl">ملکه و نگهداری (سطح ۳)</div>
+              <div class="kpi-val" style="color:var(--lvl3)">${toFa(c2)} / ${toFa(c3)}</div>
+              <div class="kpi-lbl">فعال (سطح ۲) / ملکه (سطح ۳)</div>
             </div>
           </div>
 
           <section class="card">
             <div class="row-between">
-              <strong>روند مرور ۷ روز اخیر</strong>
-              <span class="muted" style="font-size:12px">مجموع کل مرورها: ${toFa(totalReviews)}</span>
+              <strong>روند و کیفیت مرور ۷ روز اخیر</strong>
+              <span class="muted" style="font-size:12px">کل مرورها: ${toFa(totalReviews)}</span>
             </div>
             <div class="chart-7d">
               ${days7.map(d => {
@@ -2443,7 +2982,40 @@
                   </div>`;
               }).join('')}
             </div>
+            ${tot7 > 0 ? `
+              <div class="divider"></div>
+              <div class="row-between" style="font-size:12px">
+                <span>نرخ روانی هفته: <strong style="color:var(--btn-good)">${toFa(fluencyPct)}٪</strong></span>
+                <span class="muted">روان ${toFa(g7)} • متوسط ${toFa(m7)} • لغزش ${toFa(s7)}</span>
+              </div>
+              <div class="quality-strip">
+                <div class="q-good" style="width:${(g7/tot7)*100}%"></div>
+                <div class="q-med" style="width:${(m7/tot7)*100}%"></div>
+                <div class="q-slip" style="width:${(s7/tot7)*100}%"></div>
+              </div>` : ''}
           </section>
+
+          ${topSlips.length > 0 ? `
+            <section class="card">
+              <div class="row-between">
+                <strong>نقاط پُرلغزش (برای تمرین هدفمند)</strong>
+                <span class="muted" style="font-size:12px">${toFa(slipList.length)} مورد دارای لغزش</span>
+              </div>
+              ${topSlips.map(x => `
+                <div class="slip-row">
+                  <div style="min-width:0;flex:1">
+                    <div class="row" style="gap:5px">
+                      <span class="pill pill-page">ص ${toFa(x.page)}</span>
+                      <strong style="font-size:13px">${escHtml(x.label)}</strong>
+                    </div>
+                    ${x.note ? `<div class="muted" style="font-size:11.5px;margin-top:2px">${escHtml(x.note)}</div>` : ''}
+                  </div>
+                  <div class="row" style="gap:5px;flex-shrink:0">
+                    <span class="pill" style="background:var(--btn-slip-bg);color:var(--btn-slip)">${toFa(x.slips)} لغزش</span>
+                    <button class="btn btn-sm" onclick="${x.isChunk ? `openPageChunksModal('${x.uid}')` : `openEditUnitModal('${x.uid}')`}">بررسی</button>
+                  </div>
+                </div>`).join('')}
+            </section>` : ''}
 
           ${renderChapterBabs('F1', 'الفصل الأول (۴ باب)')}
           ${renderChapterBabs('F2', 'الفصل الثاني (۳ باب)')}
@@ -2462,13 +3034,27 @@
         const st = state.settings;
         const usedKb = getStorageKb();
         const usedPct = Math.min(100, (usedKb / 5120) * 100);
+        const persistLbl = isStoragePersisted === true
+          ? 'محافظت‌شده در برابر پاک‌سازی خودکار ✓'
+          : isStoragePersisted === false
+            ? 'عادی (بکاپ هفتگی توصیه می‌شود)'
+            : 'وابسته به مرورگر';
+        const lastBkLbl = state.meta && state.meta.lastBackupAt
+          ? `${formatShamsi(state.meta.lastBackupAt)} (${toFa(state.meta.reviewsSinceBackup || 0)} مرور از آن زمان)`
+          : 'هنوز ثبت نشده';
 
         return `
           <section class="card">
-            <strong>ظاهر و خوانایی اعراب عربی</strong>
-            <div class="row-between mt-12">
-              <span>حالت نمایش</span>
-              <button class="btn btn-sm btn-soft" onclick="toggleTheme()">${st.theme === 'dark' ? 'حالت شب فعال ☾' : 'حالت روز فعال ☀'}</button>
+            <strong>ظاهر، ارگونومی مطالعه و خوانایی عربی</strong>
+            <div class="mt-8">
+              <label class="field-lbl">تم نمایش:</label>
+              <div class="row">
+                ${[
+                  ['light','☀ روز'],
+                  ['sepia','📜 کاغذ گرم'],
+                  ['dark','☾ شب']
+                ].map(([v,lbl]) => `<button class="chip ${st.theme===v?'active':''}" onclick="updateSetting('theme','${v}')">${lbl}</button>`).join('')}
+              </div>
             </div>
             <div class="mt-12">
               <label class="field-lbl">اندازه قلم عربی: <span id="lblArSize">${toFa(st.arabicFontSize)}</span> پیکسل</label>
@@ -2485,6 +3071,15 @@
               <input type="checkbox" ${st.hideMiftahInFar ? 'checked' : ''} onchange="updateSetting('hideMiftahInFar', this.checked)" />
               <span>مخفی‌سازی پیش‌فرض «مفتاح» در مرور دور (سطوح ۲ و ۳) برای آزمون قوی‌تر</span>
             </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px;cursor:pointer">
+              <input type="checkbox" ${st.haptics ? 'checked' : ''} onchange="updateSetting('haptics', this.checked)" />
+              <span>بازخورد لرزشی ظریف (Haptic) هنگام ثبت مرور</span>
+            </label>
+            ${'wakeLock' in navigator ? `
+              <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin-top:8px;cursor:pointer">
+                <input type="checkbox" ${st.keepAwake ? 'checked' : ''} onchange="toggleWakeLock()" />
+                <span>روشن نگه‌داشتن صفحه گوشی هنگام مطالعه (Wake Lock)</span>
+              </label>` : ''}
           </section>
 
           <section class="card">
@@ -2512,7 +3107,10 @@
 
           <section class="card">
             <strong>پشتیبان‌گیری و مالکیت کامل داده (۳ روش)</strong>
-            <p class="muted" style="margin:4px 0 10px;font-size:12.5px">تمام اطلاعات فقط در حافظه گوشی شما ذخیره می‌شود. پیش از پاک کردن کش مرورگر یا تعویض گوشی بکاپ بگیرید.</p>
+            <div class="muted" style="margin:4px 0 10px;font-size:12.5px">
+              آخرین پشتیبان: <strong>${lastBkLbl}</strong><br>
+              وضعیت محافظت حافظه گوشی: <strong>${persistLbl}</strong>
+            </div>
 
             <div class="card-soft" style="margin-bottom:9px">
               <div style="font-weight:700;font-size:13px;margin-bottom:6px">روش ۱: کپی ۱۰ ثانیه‌ای JSON (برای پیام‌های ذخیره‌شده پیام‌رسان)</div>
@@ -2534,7 +3132,7 @@
             </div>
 
             <div class="card-soft">
-              <div style="font-weight:700;font-size:13px;margin-bottom:6px">روش ۳: خروجی اکسل فارسی (CSV با UTF-8 BOM)</div>
+              <div style="font-weight:700;font-size:13px;margin-bottom:6px">روش ۳: خروجی اکسل فارسی (CSV ایمن با UTF-8 BOM)</div>
               <button class="btn btn-gold btn-sm" onclick="downloadExcelCsv()">دانلود فایل CSV فارسی برای اکسل</button>
             </div>
 
@@ -2565,7 +3163,7 @@
         state.settings[k] = v;
         saveState();
         applyThemeAndTypography();
-        render();
+        render(true);
       };
 
       window.updateTypoSetting = function(k, v) {
@@ -2576,7 +3174,13 @@
         if (el) el.textContent = toFa(v);
       };
 
-      // ==================== 10. BACKUP & RESTORE (3 METHODS) ====================
+      // ==================== 11. BACKUP, PREVIEWED RESTORE & SAFE CSV ====================
+      function markBackupDone() {
+        state.meta.lastBackupAt = todayStr();
+        state.meta.reviewsSinceBackup = 0;
+        saveState();
+      }
+
       window.copyTextSilent = function(txt, okMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => fallbackCopy(txt, okMsg));
@@ -2601,42 +3205,85 @@
       }
 
       window.copyBackupJson = function() {
+        markBackupDone();
         const payload = JSON.stringify(state);
         copyTextSilent(payload, 'پشتیبان JSON در حافظه کپی شد؛ در پیام‌های ذخیره‌شده خود بفرستید.');
+        render(true);
       };
 
       window.openRestoreTextModal = function() {
         const html = `
-          <p class="muted" style="margin-top:0">متن JSON کپی‌شده از بکاپ قبلی را اینجا جای‌گذاری کنید:</p>
-          <textarea id="restoreTxtBox" class="mono" rows="8" placeholder='{"schemaVersion":2,...}'></textarea>
+          <p class="muted" style="margin-top:0">متن JSON کپی‌شده از بکاپ قبلی را اینجا جای‌گذاری کنید تا پیش‌نمایش آن بررسی شود:</p>
+          <textarea id="restoreTxtBox" class="mono" rows="8" placeholder='{"schemaVersion":3,...}'></textarea>
           <div class="row mt-12">
-            <button class="btn btn-primary" style="flex:1" onclick="applyRestoreText()">بازیابی کامل داده‌ها</button>
+            <button class="btn btn-primary" style="flex:1" onclick="previewRestoreText()">بررسی و پیش‌نمایش بکاپ</button>
             <button class="btn" onclick="closeModal()">انصراف</button>
           </div>
         `;
         openModal('بازیابی پشتیبان از متن JSON', html);
       };
 
-      window.applyRestoreText = function() {
+      function showRestorePreviewModal(parsed) {
+        const migrated = migrateState(parsed);
+        let activeUnits = 0, chunksCnt = 0, totalRevs = 0;
+        Object.values(migrated.units).forEach(u => {
+          if (hasActiveChunks(u)) {
+            activeUnits++;
+            chunksCnt += u.chunks.length;
+            u.chunks.forEach(c => totalRevs += (c.reviewCount || 0));
+          } else if (u.level > 0) activeUnits++;
+          totalRevs += (u.reviewCount || 0);
+        });
+        pendingRestoreObj = parsed;
+        const html = `
+          <div class="card-soft">
+            <div><strong>خلاصه پشتیبان انتخاب‌شده (معتبر ✓)</strong></div>
+            <div class="muted mt-8" style="font-size:13px">
+              نسخه ساختار: ${toFa(parsed.schemaVersion || 1)}<br>
+              تعداد برگ‌های در چرخه: <strong>${toFa(activeUnits)}</strong><br>
+              تعداد قطعات سطری فعال: <strong>${toFa(chunksCnt)}</strong><br>
+              مجموع کل مرورهای ثبت‌شده: <strong>${toFa(totalRevs)}</strong>
+            </div>
+          </div>
+          <p class="muted mt-8" style="font-size:12.5px">با تأیید، داده‌های فعلی جایگزین این نسخه می‌شوند (و تا زمانی که برنامه باز است با دکمه «بازگشت» قابل برگشت است).</p>
+          <div class="row mt-12">
+            <button class="btn btn-primary" style="flex:1" onclick="confirmApplyRestore()">تأیید و بازیابی کامل</button>
+            <button class="btn" onclick="closeModal()">انصراف</button>
+          </div>
+        `;
+        openModal('پیش‌نمایش و تأیید بازیابی', html);
+      }
+
+      window.previewRestoreText = function() {
         const raw = (document.getElementById('restoreTxtBox') || {}).value || '';
         try {
           const parsed = JSON.parse(raw.trim());
-          if (!parsed || typeof parsed !== 'object' || !parsed.units) throw new Error('bad');
-          pushUndo('بازیابی پشتیبان');
-          state = migrateState(parsed);
-          saveState();
-          applyThemeAndTypography();
-          closeModal();
-          render();
-          showToast('پشتیبان با موفقیت بازیابی شد.', true);
+          if (!parsed || typeof parsed !== 'object' || !parsed.units || typeof parsed.units !== 'object') throw new Error('bad');
+          showRestorePreviewModal(parsed);
         } catch (e) {
-          showToast('متن واردشده یک فایل پشتیبان معتبر حافظ‌یار نیست.');
+          showToast('متن واردشده یک پشتیبان معتبر حافظ‌یار نیست.');
         }
       };
 
+      window.confirmApplyRestore = function() {
+        if (!pendingRestoreObj) return;
+        pushUndo('بازیابی پشتیبان');
+        state = migrateState(pendingRestoreObj);
+        pendingRestoreObj = null;
+        saveState();
+        applyThemeAndTypography();
+        syncWakeLock();
+        haptic(15);
+        closeModal();
+        render(false);
+        showToast('پشتیبان با موفقیت بازیابی شد.', true);
+      };
+
       window.downloadBackupJson = function() {
+        markBackupDone();
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8' });
         triggerDownload(blob, `hafezyar-tnb-backup-${shamsiFileStamp()}.json`);
+        render(true);
         showToast('فایل پشتیبان JSON دانلود شد.');
       };
 
@@ -2647,13 +3294,8 @@
         reader.onload = function() {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (!parsed || typeof parsed !== 'object' || !parsed.units) throw new Error('bad');
-            pushUndo('بازیابی فایل پشتیبان');
-            state = migrateState(parsed);
-            saveState();
-            applyThemeAndTypography();
-            render();
-            showToast('فایل پشتیبان با موفقیت بازیابی شد.', true);
+            if (!parsed || typeof parsed !== 'object' || !parsed.units || typeof parsed.units !== 'object') throw new Error('bad');
+            showRestorePreviewModal(parsed);
           } catch (e) {
             showToast('فایل انتخاب‌شده معتبر نیست.');
           }
@@ -2664,7 +3306,11 @@
 
       window.downloadExcelCsv = function() {
         const headers = ['شناسه واحد','باب','اثر','شماره','صفحه بیروت','قطعه / خطوط','عنوان اثر','سطح / وضعیت','پله نردبان','دوره (روز)','آخرین مرور (شمسی)','تعداد مرور','تعداد لغزش','عنوان ایستگاه','مفتاح','یادداشت لغزش'];
-        const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+        const csvCell = (v) => {
+          let s = String(v ?? '');
+          if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+          return '"' + s.replace(/"/g, '""') + '"';
+        };
         const rows = [headers.map(csvCell).join(',')];
 
         ALL_UNITS.forEach(m => {
@@ -2695,7 +3341,7 @@
 
         const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
         triggerDownload(blob, `hafezyar-tnb-excel-${shamsiFileStamp()}.csv`);
-        showToast('فایل CSV فارسی (سازگار با اکسل) دانلود شد.');
+        showToast('فایل CSV فارسی (ایمن و سازگار با اکسل) دانلود شد.');
       };
 
       function triggerDownload(blob, filename) {
@@ -2724,19 +3370,50 @@
         state = defaultState();
         saveState();
         applyThemeAndTypography();
+        syncWakeLock();
         closeModal();
-        render();
+        render(false);
         showToast('داده‌ها بازنشانی شد (در صورت پشیمانی دکمه بازگشت را بزنید).', true);
       };
 
-      // ==================== 11. SERVICE WORKER ====================
+      // ==================== 12. SERVICE WORKER & LIVE UPDATE BANNER ====================
       let swReg = null;
+      let swRefreshing = false;
+
+      function showUpdateBanner() {
+        const b = document.getElementById('updateBanner');
+        if (b) b.classList.add('show');
+      }
+
+      window.applyAppUpdate = function() {
+        if (swReg && swReg.waiting) {
+          swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        }
+        window.location.reload();
+      };
+
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (swRefreshing) return;
+          swRefreshing = true;
+          showUpdateBanner();
+        });
+
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').then(reg => {
             swReg = reg;
             const lbl = document.getElementById('swStatusLbl');
             if (lbl) lbl.textContent = 'آماده اجرا در حالت هواپیما ✓';
+            if (reg.waiting) showUpdateBanner();
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  showUpdateBanner();
+                }
+              });
+            });
           }).catch(() => {});
         });
       }
@@ -2747,13 +3424,33 @@
           return;
         }
         swReg.update().then(() => {
-          showToast('بررسی به‌روزرسانی انجام شد؛ در صورت وجود نسخه جدید، با بارگذاری مجدد اعمال می‌شود.');
+          if (swReg.waiting || swReg.installing) {
+            showUpdateBanner();
+            showToast('نسخه جدید یافت شد؛ دکمه «اعمال فوری» در بالای صفحه را بزنید.');
+          } else {
+            showToast('شما در حال استفاده از آخرین نسخه هستید.');
+          }
         }).catch(() => showToast('دسترسی به اینترنت برای بررسی به‌روزرسانی برقرار نیست.'));
       };
 
-      // ==================== INIT ====================
+      // ==================== INIT (WITH LAUNCHER SHORTCUT SUPPORT) ====================
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const startTab = params.get('tab');
+        if (['today','library','stats','settings'].includes(startTab)) {
+          activeTab = startTab;
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            const isAct = b.dataset.tab === startTab;
+            b.classList.toggle('active', isAct);
+            if (isAct) b.setAttribute('aria-current', 'page');
+            else b.removeAttribute('aria-current');
+          });
+        }
+      } catch (e) {}
+
       applyThemeAndTypography();
-      render();
+      syncWakeLock();
+      render(false);
       } catch (err) {
         var m = document.getElementById('appMain');
         if (m) {
