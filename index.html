@@ -347,7 +347,10 @@
     .rev-card.lvl-3 { border-right-color: var(--lvl3); }
     .rev-card.lvl-wait { border-right-color: var(--wait); }
     .rev-title {
-      font-size: 15.5px; font-weight: 700; margin: 8px 0 4px; line-height: 1.75;
+      font-size: 15.5px; font-weight: 700; margin: 8px 0 4px; line-height: 1.85;
+    }
+    .rev-faraz-title {
+      font-size: 13.5px; font-weight: 800; color: var(--primary); margin-bottom: 4px;
     }
     .rev-meta {
       font-size: 12px; color: var(--text-muted); margin-bottom: 8px;
@@ -370,10 +373,12 @@
       font-size: 12.5px;
       color: var(--text);
     }
-    .bridge-box {
-      font-size: 12.5px; color: var(--text-muted);
-      background: var(--surface-2); border-right: 3px solid var(--gold);
-      padding: 6px 10px; border-radius: 6px; margin: 6px 0;
+    .quick-faraz-banner {
+      background: var(--primary-soft);
+      border: 1px solid rgba(15, 92, 82, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
     }
     .miftah-box {
       background: var(--primary-soft);
@@ -402,8 +407,27 @@
       border-radius: 10px; padding: 11px 12px; margin-bottom: 9px;
     }
     .drawer-lbl {
-      font-size: 11.5px; font-weight: 800; color: var(--primary); margin-bottom: 4px;
+      font-size: 11.5px; font-weight: 800; color: var(--primary); margin-bottom: 5px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
+    .faraz-tools {
+      margin-top: 9px; padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+      font-size: 12.8px; line-height: 1.65;
+    }
+    .tool-row {
+      display: flex; align-items: flex-start; gap: 6px;
+    }
+    .tool-tag {
+      display: inline-block; flex-shrink: 0;
+      font-size: 11px; font-weight: 800;
+      padding: 1px 7px; border-radius: 6px;
+      margin-top: 2px;
+    }
+    .tool-vocab { background: var(--lvl1-soft); color: var(--lvl1); }
+    .tool-gram { background: var(--gold-soft); color: var(--gold); }
+    .tool-core { background: var(--primary-soft); color: var(--primary); }
 
     /* 3 Rating Buttons (Ergonomic >= 54px touch height) */
     .rate-grid {
@@ -430,7 +454,7 @@
       border-radius: var(--radius); padding: 12px 13px; margin-bottom: 10px;
       box-shadow: var(--shadow);
     }
-    .lib-title { font-size: 15px; font-weight: 700; margin: 6px 0 8px; line-height: 1.75; }
+    .lib-title { font-size: 15px; font-weight: 700; margin: 6px 0 8px; line-height: 1.8; }
 
     /* Stats & Chart */
     .kpi-grid {
@@ -677,8 +701,8 @@
       'use strict';
       try {
 
-      const APP_VERSION = '1.2.0';
-      const SCHEMA_VERSION = 3;
+      const APP_VERSION = '1.3.0';
+      const SCHEMA_VERSION = 4;
       const STORAGE_KEY = 'hafezyar_tnb_state_v1';
       const LADDER_INTERVALS = [0, 1, 2, 3, 4]; // روزهای ۰، ۱، ۳، ۶ و ۱۰
       const MERGE_INTEGRATION_DAYS = 5; // دوره آغازین آزمون یکپارچگی کل صفحه پس از ادغام
@@ -841,7 +865,7 @@
         }
       });
 
-      // ==================== 3. STATE & MIGRATION (v1 -> v2 -> v3) ====================
+      // ==================== 3. STATE & MIGRATION (v1 -> v2 -> v3 -> v4) ====================
       function defaultState() {
         return {
           schemaVersion: SCHEMA_VERSION,
@@ -888,6 +912,10 @@
           const u = s.units[uid];
           if (!u || typeof u !== 'object') return;
           if (!Array.isArray(u.chunks)) u.chunks = [];
+          if (!Array.isArray(u.farazes)) u.farazes = [];
+          if (typeof u.titleVocalized !== 'string') u.titleVocalized = '';
+          if (typeof u.titleTranslation !== 'string') u.titleTranslation = '';
+          if (typeof u.titleNote !== 'string') u.titleNote = '';
           if (typeof u.chunksComplete !== 'boolean') u.chunksComplete = false;
           if (typeof u.integrationPending !== 'boolean') {
             u.integrationPending = !!(u.mergedAt && u.level === 2 && u.intervalDays === MERGE_INTEGRATION_DAYS && u.lastReviewed === u.mergedAt);
@@ -1004,13 +1032,17 @@
         }).catch(() => {});
       }
 
-      // ==================== 5. CHUNK & ALGORITHM HELPERS ====================
+      // ==================== 5. CHUNK, FARAZ & ALGORITHM HELPERS ====================
       function defaultTotalLinesFor(meta) {
         return meta.partIndex === 1 ? 11 : 19;
       }
 
       function hasActiveChunks(u) {
         return !!(u && Array.isArray(u.chunks) && u.chunks.length > 0);
+      }
+
+      function hasFarazes(u) {
+        return !!(u && Array.isArray(u.farazes) && u.farazes.length > 0);
       }
 
       function formatChunkLabel(c) {
@@ -1023,6 +1055,44 @@
         if (c.includeTitle && linePart) return `عنوان + ${linePart}`;
         if (c.includeTitle) return 'عنوان اثر';
         return linePart || 'قطعه';
+      }
+
+      function findMatchingFaraz(u, c) {
+        if (!hasFarazes(u) || !c) return null;
+        if (c.farazIndex !== undefined && c.farazIndex !== null) {
+          const byIdx = u.farazes.find(f => Number(f.index) === Number(c.farazIndex));
+          if (byIdx) return byIdx;
+        }
+        const cf = Number(c.fromLine) || 0;
+        const ct = Number(c.toLine) || 0;
+        const exact = u.farazes.find(f => Number(f.fromLine) === cf && Number(f.toLine) === ct);
+        if (exact) return exact;
+        if (cf > 0 && ct >= cf) {
+          const overlap = u.farazes.find(f => Number(f.fromLine) <= ct && Number(f.toLine) >= cf);
+          if (overlap) return overlap;
+        }
+        return null;
+      }
+
+      function getNextSuggestedFaraz(u) {
+        if (!hasFarazes(u)) return null;
+        const chunks = (u && u.chunks) || [];
+        const maxCoveredLine = chunks.reduce((mx, c) => Math.max(mx, Number(c.toLine) || 0), 0);
+        const sorted = [...u.farazes].sort((a, b) => (Number(a.index) || 0) - (Number(b.index) || 0) || (Number(a.fromLine) - Number(b.fromLine)));
+        const nextIdx = sorted.findIndex(f => {
+          const alreadyExists = chunks.some(c =>
+            (c.farazIndex !== undefined && c.farazIndex !== null && Number(c.farazIndex) === Number(f.index)) ||
+            (Number(c.fromLine) === Number(f.fromLine) && Number(c.toLine) === Number(f.toLine))
+          );
+          if (alreadyExists) return false;
+          if (Number(f.toLine) > 0 && maxCoveredLine >= Number(f.toLine)) return false;
+          return true;
+        });
+        if (nextIdx === -1) return null;
+        return {
+          faraz: sorted[nextIdx],
+          isLast: nextIdx === sorted.length - 1
+        };
       }
 
       function getChunkStatsForUnit(u, meta) {
@@ -1053,20 +1123,25 @@
             arabicText: '',
             translation: '',
             readingTraps: '',
+            titleVocalized: '',
+            titleTranslation: '',
+            titleNote: '',
             totalLines: 0,
             chunksComplete: false,
             integrationPending: false,
-            chunks: []
+            chunks: [],
+            farazes: []
           };
         }
         if (!Array.isArray(state.units[uid].chunks)) state.units[uid].chunks = [];
+        if (!Array.isArray(state.units[uid].farazes)) state.units[uid].farazes = [];
         return state.units[uid];
       }
 
       function pruneUnitIfEmpty(uid) {
         const u = state.units[uid];
         if (!u) return;
-        const hasContent = (u.slipNote || u.stationTitle || u.miftah || u.bridge || u.arabicText || u.translation || u.readingTraps);
+        const hasContent = (u.slipNote || u.stationTitle || u.miftah || u.bridge || u.arabicText || u.translation || u.readingTraps || u.titleVocalized || hasFarazes(u));
         if (u.level === 0 && !hasActiveChunks(u) && !hasContent && (u.reviewCount || 0) === 0) {
           delete state.units[uid];
         }
@@ -1091,6 +1166,7 @@
         if (!u.miftah) {
           const firstWithMiftah = u.chunks.find(c => c.miftah && c.miftah.trim());
           if (firstWithMiftah) u.miftah = firstWithMiftah.miftah.trim();
+          else if (hasFarazes(u) && u.farazes[0].miftah) u.miftah = u.farazes[0].miftah.trim();
         }
         u.chunks.forEach(c => {
           u.reviewCount = (u.reviewCount || 0) + (c.reviewCount || 0);
@@ -1359,6 +1435,7 @@
       let lastRenderedDate = todayStr();
       let extraQuotaBoost = 0;
       const openDrawers = new Set();
+      const fullPageDrawers = new Set();
       const hiddenMiftahs = new Set();
 
       let libBab = 'ALL';
@@ -1523,6 +1600,7 @@
         state.meta.reviewsSinceBackup = (state.meta.reviewsSinceBackup || 0) + 1;
 
         openDrawers.delete(uid);
+        fullPageDrawers.delete(uid);
         saveState();
         haptic(rating === 'slip' ? [18, 35, 18] : 12);
         render(true);
@@ -1555,6 +1633,7 @@
 
         const key = `${uid}#${cid}`;
         openDrawers.delete(key);
+        fullPageDrawers.delete(key);
 
         let toastMsg = `ص ${toFa(meta.page)} (${cLbl}): ${next.hint}`;
         if (next.willMerge) {
@@ -1692,6 +1771,12 @@
         render(true);
       };
 
+      window.toggleDrawerFullPage = function(key) {
+        if (fullPageDrawers.has(key)) fullPageDrawers.delete(key);
+        else fullPageDrawers.add(key);
+        render(true);
+      };
+
       window.toggleMiftahMask = function(key) {
         if (hiddenMiftahs.has(key)) hiddenMiftahs.delete(key);
         else hiddenMiftahs.add(key);
@@ -1722,7 +1807,56 @@
         render(true);
       };
 
-      // ==================== 8. PAGE CHUNKS MODAL (افزودن + ویرایش قطعه) ====================
+      // ==================== 8. PAGE CHUNKS MODAL (ثبت یک‌کلیکی فراز + ویرایش) ====================
+      window.quickAddNextFaraz = function(uid, fromReviewCard = false) {
+        const m = UNIT_MAP[uid];
+        if (!m) return;
+        const u = ensureUnitData(uid);
+        const sug = getNextSuggestedFaraz(u);
+        if (!sug) {
+          showToast('فراز ثبت‌نشده‌ای در بسته JSON این صفحه باقی نمانده است.');
+          return;
+        }
+        const f = sug.faraz;
+        pushUndo(`ثبت فراز ${toFa(f.index || '')} ص ${toFa(m.page)}`);
+
+        u.level = 1;
+        u.integrationPending = false;
+        if (!u.totalLines) u.totalLines = defaultTotalLinesFor(m);
+        if (sug.isLast || (Number(f.toLine) > 0 && Number(f.toLine) >= u.totalLines)) {
+          u.chunksComplete = true;
+        }
+
+        const cid = 'c' + Date.now().toString(36).slice(-5) + '_' + (u.chunks.length + 1);
+        const newChunk = {
+          cid,
+          farazIndex: f.index || null,
+          title: (f.title || '').trim(),
+          fromLine: Number(f.fromLine) || 0,
+          toLine: Number(f.toLine) || 0,
+          includeTitle: !!f.includeTitle,
+          status: 'ladder',
+          ladderStep: 0,
+          intervalDays: 0,
+          lastReviewed: null,
+          addedAt: todayStr(),
+          reviewCount: 0,
+          slipCount: 0,
+          slipNote: '',
+          miftah: (f.miftah || '').trim()
+        };
+        u.chunks.push(newChunk);
+        u.chunks.sort((a, b) => (a.fromLine - b.fromLine) || (a.toLine - b.toLine));
+
+        saveState();
+        haptic(14);
+        render(true);
+        if (!fromReviewCard && modalIsOpen) {
+          openPageChunksModal(uid);
+        }
+        showToast(`فراز «${f.title || formatChunkLabel(newChunk)}» (${formatChunkLabel(newChunk)}) وارد نردبان شد.`, true);
+      };
+
       window.openPageChunksModal = function(uid) {
         const m = UNIT_MAP[uid];
         if (!m) return;
@@ -1730,13 +1864,17 @@
         const st = getChunkStatsForUnit(u, m);
         const chunks = (u && u.chunks) || [];
         const isWholeFar = u && !hasActiveChunks(u) && u.level >= 2;
+        const sug = getNextSuggestedFaraz(u);
 
         const defTotal = st.totalLines;
-        const nextFrom = chunks.length === 0 ? 1 : Math.min(defTotal, st.maxLine + 1);
-        const nextTo = Math.min(defTotal, nextFrom + 3);
+        const nextFrom = sug ? Number(sug.faraz.fromLine) : (chunks.length === 0 ? 1 : Math.min(defTotal, st.maxLine + 1));
+        const nextTo = sug ? Number(sug.faraz.toLine) : Math.min(defTotal, nextFrom + 3);
         const titleAlreadyCovered = chunks.some(c => c.includeTitle);
-        const defIncludeTitle = (m.partIndex === 1 && !titleAlreadyCovered && chunks.length === 0);
-        const defIsLast = (nextTo >= defTotal);
+        const defIncludeTitle = sug ? !!sug.faraz.includeTitle : (m.partIndex === 1 && !titleAlreadyCovered && chunks.length === 0);
+        const defIsLast = sug ? !!sug.isLast : (nextTo >= defTotal);
+        const defMiftah = sug ? (sug.faraz.miftah || '') : '';
+        const defTitle = sug ? (sug.faraz.title || '') : '';
+        const defFarazIdx = sug && sug.faraz.index ? sug.faraz.index : '';
 
         const covPct = defTotal > 0 ? Math.min(100, Math.round((st.maxLine / defTotal) * 100)) : 0;
         const allStab = chunks.length > 0 && st.stabilized === st.total;
@@ -1745,6 +1883,9 @@
         if (chunks.length > 0) {
           chunksHtml = chunks.map(c => {
             const isStab = c.status === 'stabilized';
+            const mf = findMatchingFaraz(u, c);
+            const cTitle = c.title || (mf && mf.title) || '';
+            const cMiftah = c.miftah || (mf && mf.miftah) || '';
             const badge = isStab
               ? `<span class="pill pill-wait">تثبیت‌شده ✓ (انتظار ${toFa(c.intervalDays || STABILIZED_WAIT_DAYS)} روزه)</span>`
               : `<span class="pill pill-l1">نردبان پله ${toFa((c.ladderStep || 0) + 1)} از ۵</span>`;
@@ -1760,7 +1901,8 @@
                     <button class="btn btn-sm btn-danger" onclick="deleteChunk('${uid}','${c.cid}')" title="حذف این قطعه">حذف</button>
                   </div>
                 </div>
-                ${c.miftah ? `<div class="ar muted mt-8" style="font-size:14.5px">${escHtml(c.miftah)}</div>` : ''}
+                ${cTitle ? `<div style="font-size:12.5px;font-weight:700;color:var(--primary);margin-top:4px">${escHtml(cTitle)}</div>` : ''}
+                ${cMiftah ? `<div class="ar muted mt-8" style="font-size:14.5px">${escHtml(cMiftah)}</div>` : ''}
                 ${c.slipNote ? `<div class="note-strip mt-8"><strong>لغزش:</strong> ${escHtml(c.slipNote)}</div>` : ''}
                 <div class="muted" style="font-size:11.5px;margin-top:4px">
                   مرورها: ${toFa(c.reviewCount || 0)} | آخرین مرور: ${c.lastReviewed ? formatShamsiShort(c.lastReviewed) : 'آماده مرور امروز'}
@@ -1768,7 +1910,7 @@
               </div>`;
           }).join('');
         } else {
-          chunksHtml = '<div class="muted" style="font-size:12.5px;margin-bottom:10px">هنوز قطعه سطری برای این صفحه ثبت نشده است. از فرم پایین اولین بخش (مثلاً ۳ یا ۴ خط اول) را ثبت کنید.</div>';
+          chunksHtml = '<div class="muted" style="font-size:12.5px;margin-bottom:10px">هنوز قطعه سطری برای این صفحه ثبت نشده است. اولین فراز ۳–۴ خطی را ثبت کنید.</div>';
         }
 
         const html = `
@@ -1778,9 +1920,9 @@
                 <span class="pill pill-page">صفحه ${toFa(m.page)}</span>
                 <span class="pill">${m.item._shortLabel} (برگ ${toFa(m.partIndex)} از ${toFa(m.totalParts)})</span>
               </div>
-              <span class="muted" style="font-size:11.5px">سقف پیش‌فرض: ${toFa(defTotal)} خط</span>
+              <span class="muted" style="font-size:11.5px">سقف خطوط صفحه: ${toFa(defTotal)} خط</span>
             </div>
-            <div class="ar mt-8" style="font-size:15px;font-weight:700;line-height:1.75">${escHtml(m.item.title)}</div>
+            <div class="ar mt-8" style="font-size:15px;font-weight:700;line-height:1.8">${escHtml((m.partIndex === 1 && u && u.titleVocalized) ? u.titleVocalized : m.item.title)}</div>
             ${chunks.length > 0 ? `
               <div class="mt-8">
                 <div class="row-between" style="font-size:12px;margin-bottom:4px">
@@ -1818,8 +1960,19 @@
 
           <div class="divider"></div>
 
+          ${sug ? `
+            <div class="quick-faraz-banner">
+              <div style="font-size:12.5px;margin-bottom:6px">
+                <strong>فراز آماده از بسته JSON:</strong> «${escHtml(sug.faraz.title || formatChunkLabel(sug.faraz))}»
+                <span class="pill pill-chunk" style="margin-right:4px">${formatChunkLabel(sug.faraz)}</span>
+                ${sug.isLast ? '<span class="pill pill-page" style="margin-right:3px">آخرین فراز صفحه ✓</span>' : ''}
+              </div>
+              <button class="btn btn-primary btn-sm btn-block" onclick="quickAddNextFaraz('${uid}', false)">⚡ ثبت یک‌کلیکی همین فراز در نردبان</button>
+            </div>` : ''}
+
           <div>
-            <div style="font-weight:800;font-size:14px;margin-bottom:8px">+ ثبت قطعه سطری جدید در نردبان</div>
+            <div style="font-weight:800;font-size:14px;margin-bottom:8px">+ ثبت ${sug ? 'یا ویرایش جزئیات ' : ''}قطعه سطری در نردبان</div>
+            <input type="hidden" id="ch_fidx" value="${escHtml(defFarazIdx)}" />
             <div class="grid-3">
               <div>
                 <label class="field-lbl">از خط</label>
@@ -1834,9 +1987,6 @@
                 <input type="number" inputmode="numeric" id="ch_total" min="1" max="40" value="${defTotal}" oninput="syncLastChunkCheckbox()" />
               </div>
             </div>
-            <div class="muted" style="font-size:11.5px;margin-top:4px">
-              (برگ اول هر اثر معمولاً ۱۱ خط و صفحات کامل ۱۹ خط است؛ در صورت وجود نسخه‌بدل‌های سبز یا کوتاه بودن برگ، عدد را دلخواه تغییر دهید. برای ثبت «فقط عنوان»، از خط و تا خط را ۰ بگذارید.)
-            </div>
 
             <label style="display:flex;align-items:center;gap:7px;font-size:13px;margin-top:9px;cursor:pointer">
               <input type="checkbox" id="ch_title" ${defIncludeTitle ? 'checked' : ''} />
@@ -1849,8 +1999,12 @@
             </label>
 
             <div class="mt-8">
+              <label class="field-lbl">عنوان کوتاه فراز (اختیاری)</label>
+              <input type="text" id="ch_ftitle" value="${escHtml(defTitle)}" placeholder="مثلاً: ستایش بی‌کرانه و آفرینش اولیه" />
+            </div>
+            <div class="mt-8">
               <label class="field-lbl">مفتاح شروع قطعه (اختیاری)</label>
-              <input type="text" class="ar" id="ch_miftah" placeholder="دو سه کلمه شروع این قطعه..." />
+              <input type="text" class="ar" id="ch_miftah" value="${escHtml(defMiftah)}" placeholder="دو سه کلمه شروع این قطعه..." />
             </div>
             <div class="mt-8">
               <label class="field-lbl">یادداشت نقطه لغزش (اختیاری)</label>
@@ -1894,6 +2048,10 @@
               <span>شامل «عنوان اثر»</span>
             </label>
             <div>
+              <label class="field-lbl">عنوان کوتاه فراز</label>
+              <input type="text" id="ech_ftitle" value="${escHtml(c.title || '')}" />
+            </div>
+            <div>
               <label class="field-lbl">مفتاح شروع قطعه</label>
               <input type="text" class="ar" id="ech_miftah" value="${escHtml(c.miftah || '')}" />
             </div>
@@ -1928,6 +2086,7 @@
         c.fromLine = fromLine;
         c.toLine = toLine;
         c.includeTitle = includeTitle;
+        c.title = (document.getElementById('ech_ftitle').value || '').trim();
         c.miftah = (document.getElementById('ech_miftah').value || '').trim();
         c.slipNote = (document.getElementById('ech_note').value || '').trim();
         u.chunks.sort((a, b) => (a.fromLine - b.fromLine) || (a.toLine - b.toLine));
@@ -1959,8 +2118,11 @@
         const totalLines = parseInt(toEn(document.getElementById('ch_total').value), 10);
         const includeTitle = !!document.getElementById('ch_title').checked;
         const isLast = !!document.getElementById('ch_last').checked;
+        const ftitle = (document.getElementById('ch_ftitle').value || '').trim();
         const miftah = (document.getElementById('ch_miftah').value || '').trim();
         const slipNote = (document.getElementById('ch_note').value || '').trim();
+        const fidxRaw = (document.getElementById('ch_fidx') || {}).value || '';
+        const farazIndex = fidxRaw ? Number(fidxRaw) : null;
 
         if (isNaN(fromLine) || isNaN(toLine) || fromLine < 0 || toLine < fromLine) {
           showToast('شماره خط شروع و پایان معتبر نیست.');
@@ -1983,6 +2145,8 @@
         const cid = 'c' + Date.now().toString(36).slice(-5) + '_' + (u.chunks.length + 1);
         const newChunk = {
           cid,
+          farazIndex,
+          title: ftitle,
           fromLine,
           toLine,
           includeTitle,
@@ -2065,6 +2229,9 @@
       window.openItemModal = function(itemId) {
         const item = ITEM_MAP[itemId];
         if (!item) return;
+        const firstU = state.units[item._unitIds[0]];
+        const dispTitle = (firstU && firstU.titleVocalized) ? firstU.titleVocalized : item.title;
+
         let rows = '';
         item._unitIds.forEach(uid => {
           const m = UNIT_MAP[uid];
@@ -2072,7 +2239,8 @@
           const lvl = (u && u.level) || 0;
           const chunked = hasActiveChunks(u);
           const cst = chunked ? getChunkStatsForUnit(u, m) : null;
-          const hasText = u && (u.miftah || u.arabicText || u.slipNote);
+          const fzCount = hasFarazes(u) ? u.farazes.length : 0;
+          const hasText = u && (u.miftah || u.arabicText || u.slipNote || fzCount > 0);
           rows += `
             <div class="page-row">
               <div style="min-width:0;flex:1">
@@ -2081,7 +2249,7 @@
                   <span class="muted" style="font-size:11.5px">(برگ ${toFa(m.partIndex)} از ${toFa(m.totalParts)})</span>
                   ${m.isSharedPage ? '<span class="pill pill-shared">مشترک</span>' : ''}
                   ${chunked ? `<span class="pill pill-chunk">قطعه‌ای ${toFa(cst.stabilized)}/${toFa(cst.total)}</span>` : ''}
-                  ${hasText ? '<span class="pill pill-l2">متن</span>' : ''}
+                  ${fzCount > 0 ? `<span class="pill pill-l2">${toFa(fzCount)} فراز</span>` : (hasText ? '<span class="pill pill-l2">متن</span>' : '')}
                 </div>
                 ${chunked ? `<div class="muted" style="font-size:11.5px">پوشش: تا خط ${toFa(cst.maxLine)} از ${toFa(cst.totalLines)}${cst.complete ? ' (کامل ✓)' : ''}</div>` : ''}
                 ${u && u.stationTitle ? `<div class="muted" style="font-size:12px">${escHtml(u.stationTitle)}</div>` : ''}
@@ -2103,7 +2271,7 @@
               <span class="pill">صفحات ${toFa(item.s)} تا ${toFa(item.e)} (${toFa(item._pageCount)} برگ)</span>
               <span class="pill mono" style="font-size:10.5px">${item.id}</span>
             </div>
-            <div class="ar" style="font-size:16px;font-weight:700;line-height:1.8">${escHtml(item.title)}</div>
+            <div class="ar" style="font-size:16px;font-weight:700;line-height:1.85">${escHtml(dispTitle)}</div>
             <div class="row mt-8">
               <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${itemId}')">✂ شروع سطری (۳–۴ خطی)</button>
               <button class="btn btn-soft btn-sm" onclick="batchItemLevel('${itemId}',1)">کل اثر (سطح ۱)</button>
@@ -2132,39 +2300,46 @@
         const m = UNIT_MAP[uid];
         if (!m) return;
         const u = state.units[uid] || {};
+        const isFirstPage = m.partIndex === 1;
         const html = `
           <div class="card-soft" style="margin-bottom:10px">
             <div class="row">
               <span class="pill pill-page">صفحه ${toFa(m.page)}</span>
               <span class="pill">${m.item._shortLabel} (برگ ${toFa(m.partIndex)} از ${toFa(m.totalParts)})</span>
+              ${hasFarazes(u) ? `<span class="pill pill-l2">${toFa(u.farazes.length)} فراز JSON ثبت‌شده</span>` : ''}
             </div>
-            <div class="ar mt-8" style="font-size:14.5px;font-weight:700">${escHtml(m.item.title)}</div>
+            <div class="ar mt-8" style="font-size:14.5px;font-weight:700">${escHtml((isFirstPage && u.titleVocalized) ? u.titleVocalized : m.item.title)}</div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px">
+            ${isFirstPage ? `
+              <div>
+                <label class="field-lbl">عنوان اعراب‌گذاری‌شده اثر (افزوده مصحح)</label>
+                <input type="text" class="ar" id="ed_tvoc" value="${escHtml(u.titleVocalized || '')}" placeholder="خُطْبَةٌ لَهُ - عَلَيْهِ السَّلامُ - ..." />
+              </div>
+              <div>
+                <label class="field-lbl">ترجمه عنوان اثر</label>
+                <input type="text" id="ed_ttrans" value="${escHtml(u.titleTranslation || '')}" placeholder="ترجمه فارسی عنوان..." />
+              </div>` : ''}
             <div>
-              <label class="field-lbl">عنوان ایستگاه / پرده (اختیاری)</label>
-              <input type="text" id="ed_station" value="${escHtml(u.stationTitle || '')}" placeholder="مثلاً: پرده ۱ — ایستگاه ۲: آفرینش آدم" />
+              <label class="field-lbl">عنوان بخش / صفحه (اختیاری)</label>
+              <input type="text" id="ed_station" value="${escHtml(u.stationTitle || '')}" placeholder="مثلاً: ستایش بی‌کرانه و آفرینش اولیه" />
             </div>
             <div>
               <label class="field-lbl">مفتاح عربی (چند کلمه شروع این صفحه)</label>
               <input type="text" class="ar" id="ed_miftah" value="${escHtml(u.miftah || '')}" placeholder="الْحَمْدُ لِلّٰهِ الَّذِي لَا يَبْلُغُ مِدْحَتَهُ الْقَائِلُونَ..." />
             </div>
             <div>
-              <label class="field-lbl">پل گذار (پیوند با صفحه/ایستگاه قبل)</label>
-              <input type="text" id="ed_bridge" value="${escHtml(u.bridge || '')}" placeholder="پس از توصیف توحید ذاتی، وارد خلق آسمان‌ها می‌شود..." />
+              <label class="field-lbl">متن عربی صفحه (در صورت استفاده از ورود دستی بدون فرازهای JSON)</label>
+              <textarea class="ar" rows="4" id="ed_arabic" placeholder="متن عربی این صفحه را اینجا بگذارید...">${escHtml(u.arabicText || '')}</textarea>
             </div>
             <div>
-              <label class="field-lbl">متن عربی با اعراب و وقف (/ و // و ﴿...﴾)</label>
-              <textarea class="ar" rows="5" id="ed_arabic" placeholder="متن عربی این صفحه را اینجا بگذارید...">${escHtml(u.arabicText || '')}</textarea>
+              <label class="field-lbl">ترجمه فارسی صفحه</label>
+              <textarea rows="3" id="ed_trans" placeholder="ترجمه ادیبانه فقرات این صفحه...">${escHtml(u.translation || '')}</textarea>
             </div>
             <div>
-              <label class="field-lbl">ترجمه فارسی و مغزِ کلام</label>
-              <textarea rows="4" id="ed_trans" placeholder="ترجمه روان فقرات این صفحه...">${escHtml(u.translation || '')}</textarea>
-            </div>
-            <div>
-              <label class="field-lbl">تله‌های قرائت (نکات تلفظی)</label>
-              <input type="text" id="ed_traps" value="${escHtml(u.readingTraps || '')}" placeholder="مثلاً: ضمّه نون در ...، همزه وصل در ..." />
+              <label class="field-lbl">نکات قرائت و نحو</label>
+              <input type="text" id="ed_traps" value="${escHtml(u.readingTraps || '')}" placeholder="مثلاً: مِدْحَتَهُ (کسر میم)..." />
             </div>
             <div>
               <label class="field-lbl">یادداشت شخصی نقاط لغزش</label>
@@ -2184,9 +2359,12 @@
         if (!m) return;
         pushUndo(`ویرایش محتوای ص ${toFa(m.page)}`);
         const u = ensureUnitData(uid);
+        const tvocEl = document.getElementById('ed_tvoc');
+        const ttransEl = document.getElementById('ed_ttrans');
+        if (tvocEl) u.titleVocalized = tvocEl.value.trim();
+        if (ttransEl) u.titleTranslation = ttransEl.value.trim();
         u.stationTitle = document.getElementById('ed_station').value.trim();
         u.miftah = document.getElementById('ed_miftah').value.trim();
-        u.bridge = document.getElementById('ed_bridge').value.trim();
         u.arabicText = document.getElementById('ed_arabic').value.trim();
         u.translation = document.getElementById('ed_trans').value.trim();
         u.readingTraps = document.getElementById('ed_traps').value.trim();
@@ -2204,12 +2382,25 @@
         units: [
           {
             page: 35,
-            stationTitle: "ایستگاه ۱ — ستایش و ناتوانی زبان‌ها",
-            miftah: "الْحَمْدُ لِلّٰهِ الَّذِي لَا يَبْلُغُ مِدْحَتَهُ الْقَائِلُونَ",
-            bridge: "نقطه شروع خطبه اول",
-            arabicText: "الْحَمْدُ لِلّٰهِ الَّذِي لَا يَبْلُغُ مِدْحَتَهُ الْقَائِلُونَ / وَلَا يُحْصِي نَعْمَاءَهُ الْعَادُّونَ //",
-            translation: "ستایش خدایی را که گویندگان به کرانه مدح او نمی‌رسند و شمارندگان نعمت‌هایش را برنمی‌شمارند.",
-            readingTraps: "مِدْحَتَهُ (به کسر میم)"
+            totalLines: 11,
+            titleVocalized: "خُطْبَةٌ لَهُ - عَلَيْهِ السَّلامُ - / يَذْكُرُ فِيهَا ابْتِدَاءَ خَلْقِ السَّمَاءِ وَالْأَرْضِ...",
+            titleTranslation: "خطبه‌ای از آن حضرت علیه‌السلام که در آن آغاز آفرینش آسمان و زمین... را بیان می‌فرماید.",
+            titleNote: "",
+            farazes: [
+              {
+                index: 1,
+                fromLine: 1,
+                toLine: 4,
+                includeTitle: true,
+                title: "ستایش بی‌کرانه و آفرینش اولیه",
+                miftah: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ / الْحَمْدُ لِلَّهِ...",
+                arabicText: "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ // الْحَمْدُ لِلَّهِ الَّذِي لَا يَبْلُغُ مِدْحَتَهُ الْقَائِلُونَ / وَلَا يُحْصِي نَعْمَاءَهُ الْعَادُّونَ //",
+                translation: "به نام خداوند بخشنده مهربان. ستایش خدایی را که گویندگان به پایه ستایش او نمی‌رسند و شمارندگان نعمت‌هایش را برنمی‌شمارند.",
+                vocab: "نَعْمَاء: نعمت فراوان و گوارا | مَيَدَان: جنبش و لرزش زمین",
+                grammarNote: "مِدْحَتَهُ (کسر میم) | مَيَدَانَ (فتح میم و یاء؛ مصدر بر وزن فَعَلان و مفعول‌بهِ «وَتَّدَ»)",
+                coreIdea: ""
+              }
+            ]
           }
         ]
       }, null, 2);
@@ -2217,14 +2408,14 @@
       window.openContentImportModal = function() {
         const html = `
           <p class="muted" style="margin-top:0">
-            هر زمان در چت برای یک خطبه، کلام یا دعا بسته آماده JSON دریافت کردید، اینجا جای‌گذاری کنید.
-            این کار <strong>فقط متن، مفتاح و ایستگاه‌ها</strong> را روی صفحات منطبق می‌نشاند و به سطوح و سوابق مرور شما دست نمی‌زند.
+            بسته JSON فرازمحور (نسخه ۴.۰) را اینجا جای‌گذاری کنید.
+            این کار <strong>فرازهای ۳–۴ خطی، متن، ترجمه ادیبانه، لغات و نکات نحوی</strong> را روی صفحات منطبق می‌نشاند، ثبت قطعات بعدی را یک‌کلیکی می‌کند و به سطوح و یادداشت‌های شخصی شما دست نمی‌زند.
           </p>
           <div class="row" style="margin-bottom:8px">
-            <button class="btn btn-soft btn-sm" onclick="copyTextSilent(window._sampleContentJson, 'الگوی استاندارد JSON کپی شد.')">کپی الگوی استاندارد JSON</button>
+            <button class="btn btn-soft btn-sm" onclick="copyTextSilent(window._sampleContentJson, 'الگوی استاندارد JSON نسخه ۴.۰ کپی شد.')">کپی الگوی استاندارد JSON</button>
           </div>
           <label class="field-lbl">متن JSON بسته محتوایی:</label>
-          <textarea id="impContentBox" class="mono" rows="8" placeholder='{"itemId":"TNB_F1B1_KH_001","units":[{"page":35,"miftah":"..."}]}'></textarea>
+          <textarea id="impContentBox" class="mono" rows="8" placeholder='{"itemId":"TNB_F1B1_KH_001","units":[{"page":35,"totalLines":11,"farazes":[...]}]}'></textarea>
           <div id="impContentMsg" class="muted mt-8"></div>
           <div class="row mt-12">
             <button class="btn btn-primary" style="flex:1" onclick="applyContentImport()">تطبیق و ذخیره بسته</button>
@@ -2232,7 +2423,7 @@
           </div>
         `;
         window._sampleContentJson = SAMPLE_CONTENT_JSON;
-        openModal('جای‌گذاری بسته آماده متن و ایستگاه‌ها (JSON)', html);
+        openModal('جای‌گذاری بسته فرازمحور (JSON)', html);
       };
 
       window.applyContentImport = function() {
@@ -2258,6 +2449,7 @@
         }
 
         let matched = 0;
+        let totalFarazesImported = 0;
         let skipped = 0;
         pushUndo('ورود بسته محتوای متنی');
         list.forEach(entry => {
@@ -2277,6 +2469,43 @@
             return;
           }
           const u = ensureUnitData(uid);
+          if (entry.totalLines !== undefined && Number(entry.totalLines) > 0) {
+            u.totalLines = Number(entry.totalLines);
+          }
+          if (entry.titleVocalized !== undefined) u.titleVocalized = String(entry.titleVocalized || '').trim();
+          if (entry.titleTranslation !== undefined) u.titleTranslation = String(entry.titleTranslation || '').trim();
+          if (entry.titleNote !== undefined) u.titleNote = String(entry.titleNote || '').trim();
+
+          if (Array.isArray(entry.farazes)) {
+            u.farazes = entry.farazes.map((f, idx) => ({
+              index: Number(f.index) || (idx + 1),
+              fromLine: Number(f.fromLine) || 0,
+              toLine: Number(f.toLine) || 0,
+              includeTitle: !!f.includeTitle,
+              title: String(f.title || '').trim(),
+              miftah: String(f.miftah || '').trim(),
+              arabicText: String(f.arabicText || '').trim(),
+              translation: String(f.translation || '').trim(),
+              vocab: String(f.vocab || '').trim(),
+              grammarNote: String(f.grammarNote || '').trim(),
+              coreIdea: String(f.coreIdea || '').trim()
+            }));
+            totalFarazesImported += u.farazes.length;
+            if (!u.miftah && u.farazes.length > 0 && u.farazes[0].miftah) {
+              u.miftah = u.farazes[0].miftah;
+            }
+            if (hasActiveChunks(u)) {
+              u.chunks.forEach(c => {
+                const mf = findMatchingFaraz(u, c);
+                if (mf) {
+                  if (c.farazIndex === undefined || c.farazIndex === null) c.farazIndex = mf.index;
+                  if (!c.title && mf.title) c.title = mf.title;
+                  if (!c.miftah && mf.miftah) c.miftah = mf.miftah;
+                }
+              });
+            }
+          }
+
           if (entry.stationTitle !== undefined) u.stationTitle = String(entry.stationTitle || '').trim();
           if (entry.miftah !== undefined) u.miftah = String(entry.miftah || '').trim();
           if (entry.bridge !== undefined) u.bridge = String(entry.bridge || '').trim();
@@ -2297,7 +2526,8 @@
         haptic(15);
         closeModal();
         render(true);
-        showToast(`محتوای ${toFa(matched)} برگ با موفقیت ثبت شد${skipped ? ` (${toFa(skipped)} مورد نامنطبق)` : ''}.`, true);
+        const fzMsg = totalFarazesImported > 0 ? ` (${toFa(totalFarazesImported)} فراز)` : '';
+        showToast(`محتوای ${toFa(matched)} برگ${fzMsg} با موفقیت ثبت شد${skipped ? ` (${toFa(skipped)} مورد نامنطبق)` : ''}.`, true);
       };
 
       window.openBabMapModal = function(babId, filterMode = null) {
@@ -2372,6 +2602,102 @@
         }
       }
 
+      function renderTitleBlockHtml(u) {
+        if (!u || (!u.titleVocalized && !u.titleTranslation)) return '';
+        return `
+          <div class="drawer-block" style="border-right:3px solid var(--gold)">
+            <div class="drawer-lbl"><span>عنوان اثر (افزوده مصحح)</span></div>
+            ${u.titleVocalized ? `<div class="ar" style="font-size:calc(var(--ar-size) - 1px);line-height:1.95;font-weight:700">${formatArabicHtml(u.titleVocalized)}</div>` : ''}
+            ${u.titleTranslation ? `<div style="font-size:13.5px;margin-top:4px">${escHtml(u.titleTranslation)}</div>` : ''}
+            ${u.titleNote ? `<div class="muted" style="font-size:12px;margin-top:4px"><strong>تذکر خوانش عنوان:</strong> ${escHtml(u.titleNote)}</div>` : ''}
+          </div>`;
+      }
+
+      function renderSingleFarazBlockHtml(f, pageNum, showTitleHeader = true) {
+        const lineLbl = (Number(f.fromLine) > 0 && Number(f.toLine) > 0)
+          ? `${f.includeTitle ? 'عنوان + ' : ''}خط ${toFa(f.fromLine)} تا ${toFa(f.toLine)}`
+          : (f.includeTitle ? 'عنوان اثر' : '');
+        const hasTools = !!(f.vocab || f.grammarNote || f.coreIdea);
+        return `
+          <div class="drawer-block">
+            ${showTitleHeader ? `
+              <div class="drawer-lbl">
+                <span>${f.index ? `فراز ${toFa(f.index)}${f.title ? `: ${escHtml(f.title)}` : ''}` : (escHtml(f.title) || `صفحه ${toFa(pageNum)}`)}</span>
+                ${lineLbl ? `<span class="muted" style="font-weight:600">${lineLbl}</span>` : ''}
+              </div>` : ''}
+            ${f.arabicText ? `<div class="ar ar-body">${formatArabicHtml(f.arabicText)}</div>` : ''}
+            ${f.translation ? `<div style="white-space:pre-wrap;font-size:14px;margin-top:8px;padding-top:7px;border-top:1px dashed var(--border)">${escHtml(f.translation)}</div>` : ''}
+            ${hasTools ? `
+              <div class="faraz-tools">
+                ${f.vocab ? `<div class="tool-row"><span class="tool-tag tool-vocab">لغات</span><span>${escHtml(f.vocab)}</span></div>` : ''}
+                ${f.grammarNote ? `<div class="tool-row"><span class="tool-tag tool-gram">قرائت و نحو</span><span>${escHtml(f.grammarNote)}</span></div>` : ''}
+                ${f.coreIdea ? `<div class="tool-row"><span class="tool-tag tool-core">مغزِ کلام</span><span>${escHtml(f.coreIdea)}</span></div>` : ''}
+              </div>` : ''}
+          </div>`;
+      }
+
+      function renderDrawerBodyHtml(entry, mf) {
+        const { kind, key, meta, u, chunk } = entry;
+        const isChunk = (kind === 'chunk');
+        const isFullPage = fullPageDrawers.has(key);
+        const showTitleTop = (meta.partIndex === 1) && (u.titleVocalized || u.titleTranslation);
+
+        // حالت ۱: مرور قطعه‌ای و وجود فراز منطبق از JSON (نمایش متمرکز همان فراز)
+        if (isChunk && mf && !isFullPage) {
+          let h = '';
+          if (showTitleTop && chunk.includeTitle) {
+            h += renderTitleBlockHtml(u);
+          }
+          h += renderSingleFarazBlockHtml(mf, meta.page, true);
+          if (hasFarazes(u) && u.farazes.length > 1) {
+            h += `<button class="btn btn-sm btn-block" style="margin-bottom:8px" onclick="toggleDrawerFullPage('${key}')">نمایش کل صفحه (${toFa(u.farazes.length)} فراز)</button>`;
+          }
+          return h;
+        }
+
+        // حالت ۲: مرور کل صفحه (سطوح ۲ و ۳) یا درخواست نمایش کل صفحه در سطح ۱، با فرازهای JSON
+        if (hasFarazes(u)) {
+          let h = '';
+          if (isChunk && isFullPage) {
+            h += `<button class="btn btn-sm btn-soft btn-block" style="margin-bottom:8px" onclick="toggleDrawerFullPage('${key}')">بازگشت به نمایش فقط همین فراز</button>`;
+          }
+          if (showTitleTop) {
+            h += renderTitleBlockHtml(u);
+          }
+          const sorted = [...u.farazes].sort((a, b) => (Number(a.index) || 0) - (Number(b.index) || 0) || (Number(a.fromLine) - Number(b.fromLine)));
+          h += sorted.map(f => renderSingleFarazBlockHtml(f, meta.page, true)).join('');
+          return h;
+        }
+
+        // حالت ۳: بازگشت به نمایش استاندارد در صورت نبودِ فرازهای JSON
+        let h = '';
+        if (showTitleTop) h += renderTitleBlockHtml(u);
+        if (u.arabicText) {
+          h += `
+            <div class="drawer-block">
+              <div class="drawer-lbl"><span>متن عربی (صفحه ${toFa(meta.page)})</span></div>
+              <div class="ar ar-body">${formatArabicHtml(u.arabicText)}</div>
+            </div>`;
+        } else {
+          h += '<div class="muted" style="margin-bottom:8px;font-size:12.5px">متن عربی برای این صفحه ثبت نشده (از روی چاپ بیروت مرور کنید یا بسته JSON فرازمحور را وارد نمایید).</div>';
+        }
+        if (u.translation) {
+          h += `
+            <div class="drawer-block">
+              <div class="drawer-lbl"><span>ترجمه و مغزِ کلام</span></div>
+              <div style="white-space:pre-wrap;font-size:14px">${escHtml(u.translation)}</div>
+            </div>`;
+        }
+        if (u.readingTraps) {
+          h += `
+            <div class="drawer-block">
+              <div class="drawer-lbl"><span>قرائت و نحو</span></div>
+              <div style="font-size:13px">${escHtml(u.readingTraps)}</div>
+            </div>`;
+        }
+        return h;
+      }
+
       function renderReviewCard(entry) {
         const { kind, key, meta, u, chunk, info } = entry;
         const isChunk = (kind === 'chunk');
@@ -2379,6 +2705,7 @@
         const cid = isChunk ? chunk.cid : '';
         const safeId = (cid ? `${uid}_${cid}` : uid).replace(/[|#]/g, '_');
         const isOpen = openDrawers.has(key);
+        const mf = isChunk ? findMatchingFaraz(u, chunk) : null;
 
         const isWaitingChunk = isChunk && chunk.status === 'stabilized';
         const isIntegrationTest = !isChunk && u.level === 2 && !!u.integrationPending;
@@ -2413,7 +2740,14 @@
           ? (isChunk ? 'قطعه جدید (روز ۰ نردبان)' : 'حفظ جدید (روز ۰ نردبان)')
           : `فاصله از آخرین مرور: ${toFa(info.daysElapsed)} روز • آخرین مرور: ${formatShamsiShort(rec.lastReviewed)}`;
 
-        const miftahVal = (isChunk && chunk.miftah) ? chunk.miftah : u.miftah;
+        const cardTitleAr = (meta.partIndex === 1 && u.titleVocalized) ? u.titleVocalized : meta.item.title;
+        const subTitleFa = isChunk
+          ? (chunk.title || (mf && mf.title) || u.stationTitle || '')
+          : (u.stationTitle || (hasFarazes(u) ? u.farazes.map(f => f.title).filter(Boolean).join(' • ') : ''));
+
+        const miftahVal = isChunk
+          ? (chunk.miftah || (mf && mf.miftah) || u.miftah || '')
+          : (u.miftah || (hasFarazes(u) && u.farazes[0].miftah) || '');
         const noteVal = isChunk ? (chunk.slipNote || '') : (u.slipNote || '');
 
         const oGood = isChunk ? computeNextChunkState(u, chunk, 'good') : computeNextState(u, 'good');
@@ -2422,6 +2756,7 @@
 
         const rateCall = (r) => isChunk ? `rateChunk('${uid}','${cid}','${r}')` : `rateUnit('${uid}','${r}')`;
         const cst = isChunk ? getChunkStatsForUnit(u, meta) : null;
+        const nextSug = isChunk ? getNextSuggestedFaraz(u) : null;
 
         return `
           <article class="rev-card ${cardLvlClass}">
@@ -2436,22 +2771,23 @@
               <span class="pill ${lvlPillClass}">${lvlText}</span>
             </div>
 
-            <div class="rev-title ar">${escHtml(meta.item.title)}</div>
-            ${u.stationTitle ? `<div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:3px">${escHtml(u.stationTitle)}</div>` : ''}
+            <div class="rev-title ar">${escHtml(cardTitleAr)}</div>
+            ${subTitleFa ? `<div class="rev-faraz-title">${escHtml(subTitleFa)}</div>` : ''}
             <div class="rev-meta">${ageText}</div>
 
             ${isIntegrationTest ? `
               <div class="integ-banner">
-                <strong>اولین مرور یکپارچه پس از ادغام قطعات:</strong> کل صفحه را یکسره بخوانید و مخصوصاً روی نقاط اتصال قطعات تمرکز کنید.
+                <strong>اولین مرور یکپارچه پس از ادغام قطعات:</strong> کل صفحه را یکسره بخوانید و مخصوصاً روی نقاط اتصال فرازها تمرکز کنید.
               </div>` : ''}
 
             ${isChunk ? `
               <div class="chunk-status-bar">
                 <span>وضعیت ص ${toFa(meta.page)}: <strong>${toFa(cst.stabilized)}/${toFa(cst.total)}</strong> تثبیت • تا خط ${toFa(cst.maxLine)}/${toFa(cst.totalLines)}${cst.complete ? ' (کامل ✓)' : ''}</span>
-                <button class="btn btn-sm btn-soft" onclick="openPageChunksModal('${uid}')">${cst.complete ? 'مدیریت قطعات' : '+ قطعه بعدی'}</button>
+                <div class="row" style="gap:4px">
+                  ${nextSug ? `<button class="btn btn-sm btn-primary" onclick="quickAddNextFaraz('${uid}', true)" title="${escHtml(nextSug.faraz.title || '')}">⚡ + فراز بعد</button>` : ''}
+                  <button class="btn btn-sm btn-soft" onclick="openPageChunksModal('${uid}')">${(cst.complete || nextSug) ? 'مدیریت' : '+ قطعه بعدی'}</button>
+                </div>
               </div>` : ''}
-
-            ${u.bridge ? `<div class="bridge-box"><strong>پل گذار:</strong> ${escHtml(u.bridge)}</div>` : ''}
 
             ${miftahVal ? `
               <div class="miftah-box">
@@ -2463,7 +2799,7 @@
 
             <div class="row-between mt-8">
               <button class="btn btn-sm btn-soft" onclick="toggleDrawer('${key}')">
-                ${isOpen ? '▲ بستن متن و یادداشت' : '▼ متن، ترجمه و یادداشت'}
+                ${isOpen ? '▲ بستن متن، ترجمه و ابزار فراز' : '▼ متن، ترجمه، لغت و نحو'}
               </button>
               ${isChunk
                 ? `<button class="btn btn-sm" onclick="openEditChunkModal('${uid}','${cid}')">✎ ویرایش قطعه</button>`
@@ -2472,32 +2808,18 @@
 
             ${isOpen ? `
               <div class="drawer">
-                ${u.arabicText ? `
-                  <div class="drawer-block">
-                    <div class="drawer-lbl">متن عربی (صفحه ${toFa(meta.page)})</div>
-                    <div class="ar ar-body">${formatArabicHtml(u.arabicText)}</div>
-                  </div>` : '<div class="muted" style="margin-bottom:8px;font-size:12.5px">متن عربی برای این صفحه ثبت نشده (حالت کتاب‌محور؛ از روی چاپ بیروت مرور کنید یا از بسته JSON بیفزایید).</div>'}
-                ${u.translation ? `
-                  <div class="drawer-block">
-                    <div class="drawer-lbl">ترجمه و مغزِ کلام</div>
-                    <div style="white-space:pre-wrap;font-size:14px">${escHtml(u.translation)}</div>
-                  </div>` : ''}
-                ${u.readingTraps ? `
-                  <div class="drawer-block">
-                    <div class="drawer-lbl">تله‌های قرائت</div>
-                    <div style="font-size:13px">${escHtml(u.readingTraps)}</div>
-                  </div>` : ''}
+                ${renderDrawerBodyHtml(entry, mf)}
                 <div style="margin-top:8px">
                   <label class="field-lbl">یادداشت سریع نقطه لغزش (${isChunk ? formatChunkLabel(chunk) : 'این صفحه'}):</label>
                   <div class="row">
-                    <input type="text" id="qnote_${safeId}" style="flex:1" value="${escHtml(noteVal)}" placeholder="مثلاً: دقت در ربط فقره دوم..." />
+                    <input type="text" id="qnote_${safeId}" style="flex:1" value="${escHtml(noteVal)}" placeholder="مثلاً: دقت در حرکت یا پیوند فقره دوم..." />
                     <button class="btn btn-sm btn-gold" onclick="saveQuickNote('${uid}','${cid}')">ثبت</button>
                   </div>
                 </div>
                 <div class="row mt-8" style="justify-content:space-between">
                   <span class="muted" style="font-size:11.5px">تعداد مرور: ${toFa(rec.reviewCount || 0)} | لغزش‌ها: ${toFa(rec.slipCount || 0)}</span>
                   <div class="row" style="gap:5px">
-                    ${isChunk ? `<button class="btn btn-sm" onclick="openEditUnitModal('${uid}')">متن صفحه</button>` : ''}
+                    ${isChunk ? `<button class="btn btn-sm" onclick="openEditUnitModal('${uid}')">ویرایش صفحه</button>` : ''}
                     <button class="btn btn-sm" onclick="openItemModal('${meta.itemId}')">همه برگ‌های اثر</button>
                   </div>
                 </div>
@@ -2587,7 +2909,7 @@
             <section class="card empty-state">
               <div class="empty-icon">📖</div>
               <h3 style="margin:4px 0">آماده شروع حفظ تمام نهج‌البلاغه</h3>
-              <p class="muted">هنوز صفحه یا قطعه‌ای وارد چرخه حفظ نشده است. از تب «کتابخانه و شروع»، می‌توانید هر خطبه را هم به‌صورت <strong>قطعه‌های ۳–۴ خطی</strong> و هم به‌صورت <strong>صفحه کامل</strong> آغاز کنید.</p>
+              <p class="muted">هنوز صفحه یا قطعه‌ای وارد چرخه حفظ نشده است. از تب «کتابخانه و شروع»، می‌توانید بسته JSON هر خطبه را جای‌گذاری کنید و فرازهای ۳–۴ خطی را یک‌کلیکی آغاز نمایید.</p>
               <button class="btn btn-primary mt-8" onclick="switchTab('library')">رفتن به کتابخانه و شروع حفظ</button>
             </section>`;
           return html;
@@ -2758,7 +3080,7 @@
       }
 
       function renderLibraryItemCard(item) {
-        let c1 = 0, c2 = 0, c3 = 0, cChunkPages = 0, cText = 0;
+        let c1 = 0, c2 = 0, c3 = 0, cChunkPages = 0, cText = 0, cFarazTotal = 0;
         item._unitIds.forEach(uid => {
           const u = state.units[uid];
           if (!u) return;
@@ -2766,10 +3088,13 @@
           else if (u.level === 1) c1++;
           else if (u.level === 2) c2++;
           else if (u.level === 3) c3++;
-          if (u.miftah || u.arabicText) cText++;
+          if (hasFarazes(u)) cFarazTotal += u.farazes.length;
+          else if (u.miftah || u.arabicText) cText++;
         });
         const started = c1 + c2 + c3 + cChunkPages;
         const pageStr = item.s === item.e ? `ص ${toFa(item.s)}` : `ص ${toFa(item.s)} تا ${toFa(item.e)}`;
+        const firstU = state.units[item._unitIds[0]];
+        const dispTitle = (firstU && firstU.titleVocalized) ? firstU.titleVocalized : item.title;
 
         return `
           <div class="lib-item">
@@ -2784,10 +3109,10 @@
                 ${c1 ? `<span class="pill pill-l1">نردبان ${toFa(c1)}</span>` : ''}
                 ${c2 ? `<span class="pill pill-l2">فعال ${toFa(c2)}</span>` : ''}
                 ${c3 ? `<span class="pill pill-l3">ملکه ${toFa(c3)}</span>` : ''}
-                ${cText ? `<span class="pill">متن ${toFa(cText)}</span>` : ''}
+                ${cFarazTotal ? `<span class="pill">${toFa(cFarazTotal)} فراز</span>` : (cText ? `<span class="pill">متن ${toFa(cText)}</span>` : '')}
               </div>
             </div>
-            <div class="lib-title ar">${escHtml(item.title)}</div>
+            <div class="lib-title ar">${escHtml(dispTitle)}</div>
             <div class="row">
               <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${item.id}')">✂ ${cChunkPages ? 'ادامه سطری' : 'شروع سطری (۳–۴ خط)'}</button>
               ${started < item._pageCount
@@ -3214,7 +3539,7 @@
       window.openRestoreTextModal = function() {
         const html = `
           <p class="muted" style="margin-top:0">متن JSON کپی‌شده از بکاپ قبلی را اینجا جای‌گذاری کنید تا پیش‌نمایش آن بررسی شود:</p>
-          <textarea id="restoreTxtBox" class="mono" rows="8" placeholder='{"schemaVersion":3,...}'></textarea>
+          <textarea id="restoreTxtBox" class="mono" rows="8" placeholder='{"schemaVersion":4,...}'></textarea>
           <div class="row mt-12">
             <button class="btn btn-primary" style="flex:1" onclick="previewRestoreText()">بررسی و پیش‌نمایش بکاپ</button>
             <button class="btn" onclick="closeModal()">انصراف</button>
@@ -3305,7 +3630,7 @@
       };
 
       window.downloadExcelCsv = function() {
-        const headers = ['شناسه واحد','باب','اثر','شماره','صفحه بیروت','قطعه / خطوط','عنوان اثر','سطح / وضعیت','پله نردبان','دوره (روز)','آخرین مرور (شمسی)','تعداد مرور','تعداد لغزش','عنوان ایستگاه','مفتاح','یادداشت لغزش'];
+        const headers = ['شناسه واحد','باب','اثر','شماره','صفحه بیروت','قطعه / خطوط','عنوان اثر','سطح / وضعیت','پله نردبان','دوره (روز)','آخرین مرور (شمسی)','تعداد مرور','تعداد لغزش','عنوان فراز / بخش','مفتاح','یادداشت لغزش'];
         const csvCell = (v) => {
           let s = String(v ?? '');
           if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
@@ -3318,6 +3643,7 @@
           if (!u) return;
           if (hasActiveChunks(u)) {
             u.chunks.forEach(c => {
+              const mf = findMatchingFaraz(u, c);
               rows.push([
                 `${m.uid}#${c.cid}`, m.item._bab.title, m.item._kindFa, m.item.n, m.page,
                 formatChunkLabel(c), m.item.title,
@@ -3325,7 +3651,9 @@
                 c.status === 'ladder' ? (c.ladderStep + 1) : '۵ (تثبیت)',
                 c.intervalDays, c.lastReviewed ? formatShamsi(c.lastReviewed) : '',
                 c.reviewCount || 0, c.slipCount || 0,
-                u.stationTitle || '', c.miftah || u.miftah || '', c.slipNote || ''
+                c.title || (mf && mf.title) || u.stationTitle || '',
+                c.miftah || (mf && mf.miftah) || u.miftah || '',
+                c.slipNote || ''
               ].map(csvCell).join(','));
             });
           } else {
