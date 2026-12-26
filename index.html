@@ -812,7 +812,7 @@
       'use strict';
       try {
 
-      const APP_VERSION = '1.4.0';
+      const APP_VERSION = '1.4.1';
       const SCHEMA_VERSION = 5;
       const STORAGE_KEY = 'hafezyar_tnb_state_v1';
       const DAY0_PASSES_REQUIRED = 3; // ۳ نوبت تثبیت روز اول (صبح/ظهر، عصر، شب) + میان‌بر آخر شب
@@ -2300,6 +2300,23 @@
         quickAddFarazBySpec(uid, null, 0, 0, fromReviewCard);
       };
 
+      window.clearUnstartedFarazes = function(uid) {
+        const m = UNIT_MAP[uid];
+        const u = state.units[uid];
+        if (!m || !u || !hasFarazes(u)) return;
+        const unstarted = getUnstartedFarazes(u, m);
+        if (!unstarted.length) return;
+        const unstartedSet = new Set(unstarted.map(x => x.faraz));
+        pushUndo(`پاک‌سازی فرازهای شروع‌نشده ص ${toFa(m.page)}`);
+        u.farazes = u.farazes.filter(f => !unstartedSet.has(f));
+        pruneUnitIfEmpty(uid);
+        saveState();
+        haptic(10);
+        render(true);
+        openPageChunksModal(uid);
+        showToast(`${toFa(unstarted.length)} فراز شروع‌نشده JSON صفحه ${toFa(m.page)} پاک شد (قطعات فعال دست نخوردند).`, true);
+      };
+
       window.openPageChunksModal = function(uid) {
         const m = UNIT_MAP[uid];
         if (!m) return;
@@ -2361,7 +2378,7 @@
               </div>`;
           }).join('');
         } else {
-          chunksHtml = '<div class="muted" style="font-size:12.5px;margin-bottom:10px">هنوز قطعه سطری برای این صفحه ثبت نشده است. اولین فراز ۳–۴ خطی را از فهرست پایین یا به‌صورت دستی ثبت کنید.</div>';
+          chunksHtml = '<div class="muted" style="font-size:12.5px;margin-bottom:10px">هنوز قطعه سطری برای این صفحه ثبت نشده است. اولین فراز معنایی را از فهرست پایین یا به‌صورت دستی ثبت کنید.</div>';
         }
 
         const html = `
@@ -2413,8 +2430,9 @@
 
           ${unstartedList.length ? `
             <div class="quick-faraz-banner">
-              <div style="font-size:12.5px;font-weight:800;margin-bottom:4px">
-                فرازهای آماده از بسته JSON (${toFa(unstartedList.length)} مورد):
+              <div class="row-between" style="margin-bottom:4px">
+                <span style="font-size:12.5px;font-weight:800">فرازهای آماده از بسته JSON (${toFa(unstartedList.length)} مورد):</span>
+                <button class="btn btn-sm btn-danger" onclick="clearUnstartedFarazes('${uid}')" title="پاک کردن فرازهای شروع‌نشده JSON این صفحه برای ورود فرازبندی جدید">پاک‌سازی آماده</button>
               </div>
               ${unstartedList.map(item => `
                 <div class="faraz-pick-row">
@@ -2750,7 +2768,7 @@
             </div>
             <div class="ar" style="font-size:16px;font-weight:700;line-height:1.85">${escHtml(dispTitle)}</div>
             <div class="row mt-8">
-              <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${itemId}')">✂ شروع سطری (۳–۴ خطی)</button>
+              <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${itemId}')">✂ شروع سطری (فرازمحور)</button>
               <button class="btn btn-soft btn-sm" onclick="batchItemLevel('${itemId}',1)">شروع کل اثر (نردبان)</button>
               ${anyActive ? `<button class="btn btn-sm btn-danger" onclick="batchItemLevel('${itemId}',0)">خروج کل اثر</button>` : ''}
             </div>
@@ -2890,7 +2908,7 @@
         const html = `
           <p class="muted" style="margin-top:0">
             بسته JSON روزانه (نسخه ۵.۰) یا کامل (نسخه ۴.۰) را اینجا جای‌گذاری کنید.
-            فراز جدید <strong>به‌صورت هوشمند به فرازهای قبلی همان صفحه اضافه می‌شود</strong> (فرازهای قبلی پاک نمی‌شوند) و به سطوح و یادداشت‌های شخصی شما دست نمی‌زند.
+            به‌طور پیش‌فرض، فراز جدید <strong>به‌صورت هوشمند به فرازهای قبلی همان صفحه اضافه یا به‌روزرسانی می‌شود</strong> و به سطوح، قطعات نردبان و یادداشت‌های شخصی شما دست نمی‌زند.
           </p>
           <div class="row" style="margin-bottom:8px">
             <button class="btn btn-soft btn-sm" onclick="copyTextSilent(window._sampleContentJson, 'الگوی استاندارد JSON نسخه ۵.۰ کپی شد.')">کپی الگوی استاندارد JSON</button>
@@ -2900,6 +2918,10 @@
           <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:8px;cursor:pointer">
             <input type="checkbox" id="impAutoStart" />
             <span>فرازهای تازه واردشده را هم‌زمان در روز اول نردبان ثبت کن</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:6px;cursor:pointer">
+            <input type="checkbox" id="impReplaceFarazes" />
+            <span>بازنویسی کامل فرازبندی همین صفحه (جایگزینی فرازهای قبلی JSON صفحه، بدون تغییر در سطوح و سابقه مرور)</span>
           </label>
           <div id="impContentMsg" class="muted mt-8"></div>
           <div class="row mt-12">
@@ -2915,6 +2937,7 @@
         const box = document.getElementById('impContentBox');
         const msgEl = document.getElementById('impContentMsg');
         const autoStart = !!(document.getElementById('impAutoStart') && document.getElementById('impAutoStart').checked);
+        const replaceFarazesUi = !!(document.getElementById('impReplaceFarazes') && document.getElementById('impReplaceFarazes').checked);
         if (!box) return;
         let parsed;
         try {
@@ -2937,6 +2960,7 @@
         let matched = 0;
         let totalFarazesImported = 0;
         let autoStartedCount = 0;
+        let replacedPagesCount = 0;
         let skipped = 0;
         pushUndo('ورود بسته محتوای متنی');
         list.forEach(entry => {
@@ -2965,7 +2989,9 @@
           if (entry.titleNote !== undefined && String(entry.titleNote).trim()) u.titleNote = String(entry.titleNote).trim();
 
           if (Array.isArray(entry.farazes)) {
-            const existing = Array.isArray(u.farazes) ? [...u.farazes] : [];
+            const shouldReplaceFarazes = replaceFarazesUi || !!entry.replaceFarazes || !!(parsed && parsed.replaceFarazes);
+            if (shouldReplaceFarazes) replacedPagesCount++;
+            const existing = (!shouldReplaceFarazes && Array.isArray(u.farazes)) ? [...u.farazes] : [];
             const newlyAddedFarazes = [];
 
             entry.farazes.forEach((f, idx) => {
@@ -2985,10 +3011,10 @@
                 coreIdea: String(f.coreIdea || '').trim()
               };
 
-              // ادغام هوشمند (Upsert): اگر همین فراز قبلاً وجود داشت به‌روزرسانی شود، وگرنه اضافه شود
+              // ادغام هوشمند (Upsert): اگر بازه خطوط یا شماره فراز منطبق باشد، همان فراز (حتی با مرز خطی اصلاح‌شده) به‌روزرسانی می‌شود
               const existIdx = existing.findIndex(ef =>
                 (nf.fromLine > 0 && nf.toLine > 0 && Number(ef.fromLine) === nf.fromLine && Number(ef.toLine) === nf.toLine) ||
-                (nf.index > 0 && Number(ef.index) === nf.index && ((nf.fromLine === 0 && nf.toLine === 0) || (Number(ef.fromLine) === nf.fromLine)))
+                (nf.index > 0 && Number(ef.index) === nf.index)
               );
               if (existIdx >= 0) {
                 const prev = existing[existIdx];
@@ -3091,7 +3117,8 @@
         haptic(15);
         closeModal();
         render(true);
-        const fzMsg = totalFarazesImported > 0 ? ` (${toFa(totalFarazesImported)} فراز ادغام شد)` : '';
+        const fzVerb = replacedPagesCount > 0 ? 'بازنویسی و ذخیره شد' : 'ادغام شد';
+        const fzMsg = totalFarazesImported > 0 ? ` (${toFa(totalFarazesImported)} فراز ${fzVerb})` : '';
         const stMsg = autoStartedCount > 0 ? ` • ${toFa(autoStartedCount)} فراز وارد روز اول شد` : '';
         showToast(`محتوای ${toFa(matched)} برگ${fzMsg}${stMsg}${skipped ? ` (${toFa(skipped)} مورد نامنطبق)` : ''}.`, true);
       };
@@ -3516,7 +3543,7 @@
             <section class="card empty-state">
               <div class="empty-icon">📖</div>
               <h3 style="margin:4px 0">آماده شروع حفظ تمام نهج‌البلاغه</h3>
-              <p class="muted">هنوز صفحه یا قطعه‌ای وارد چرخه حفظ نشده است. از تب «کتابخانه و شروع»، می‌توانید بسته JSON هر خطبه را جای‌گذاری کنید و فرازهای ۳–۴ خطی را یک‌کلیکی آغاز نمایید.</p>
+              <p class="muted">هنوز صفحه یا قطعه‌ای وارد چرخه حفظ نشده است. از تب «کتابخانه و شروع»، می‌توانید بسته JSON هر خطبه را جای‌گذاری کنید و فرازهای معنایی را یک‌کلیکی آغاز نمایید.</p>
               <button class="btn btn-primary mt-8" onclick="switchTab('library')">رفتن به کتابخانه و شروع حفظ</button>
             </section>`;
           return html;
@@ -3719,7 +3746,7 @@
             </div>
             <div class="lib-title ar">${escHtml(dispTitle)}</div>
             <div class="row">
-              <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${item.id}')">✂ ${cChunkPages ? 'ادامه سطری' : 'شروع سطری (۳–۴ خط)'}</button>
+              <button class="btn btn-primary btn-sm" onclick="startChunkedItem('${item.id}')">✂ ${cChunkPages ? 'ادامه سطری' : 'شروع سطری (فرازمحور)'}</button>
               ${started < item._pageCount
                 ? `<button class="btn btn-soft btn-sm" onclick="startNextPageOfItem('${item.id}')">+ برگ کامل</button>`
                 : ''}
