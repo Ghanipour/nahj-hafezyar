@@ -124,9 +124,11 @@
     }
 
     .ar {
-      font-family: 'Amiri', 'Noto Naskh Arabic', 'Traditional Arabic', 'Geeza Pro', 'Droid Arabic Naskh', Tahoma, serif;
+      font-family: 'Noto Naskh Arabic', 'Amiri', 'Scheherazade New', 'Traditional Arabic', 'Geeza Pro', 'Droid Arabic Naskh', serif;
       direction: rtl;
-      unicode-bidi: plaintext;
+      unicode-bidi: isolate;
+      font-feature-settings: "liga" 1, "calt" 1, "mark" 1, "mkmk" 1;
+      text-rendering: optimizeLegibility;
     }
     .ar-body {
       font-size: var(--ar-size);
@@ -134,7 +136,20 @@
       white-space: pre-wrap;
       word-spacing: 1px;
     }
-    .quran-quote { color: var(--primary); font-weight: 600; }
+    .quran-quote {
+      color: var(--primary);
+      font-weight: inherit;
+      background: var(--primary-soft);
+      padding: 1px 6px;
+      border-radius: 7px;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .q-br {
+      color: var(--gold);
+      font-weight: 400;
+      padding: 0 2px;
+    }
     .waqf-mark { color: var(--gold); font-weight: 700; padding: 0 3px; }
 
     /* Top Header */
@@ -812,7 +827,7 @@
       'use strict';
       try {
 
-      const APP_VERSION = '1.4.1';
+      const APP_VERSION = '1.4.2';
       const SCHEMA_VERSION = 5;
       const STORAGE_KEY = 'hafezyar_tnb_state_v1';
       const DAY0_PASSES_REQUIRED = 3; // ۳ نوبت تثبیت روز اول (صبح/ظهر، عصر، شب) + میان‌بر آخر شب
@@ -855,10 +870,14 @@
           .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
       function formatArabicHtml(text) {
-        let h = escHtml(text || '');
-        h = h.replace(/(﴿[^﴾]*﴾)/g, '<span class="quran-quote">$1</span>');
-        h = h.replace(/(\/\/|\/)/g, '<span class="waqf-mark">$1</span>');
-        return h;
+        const raw = escHtml(text || '');
+        return raw.replace(/(﴿[^﴾]*﴾)|(\/\/|\/)/g, (m, quran, waqf) => {
+          if (quran) {
+            const inner = quran.slice(1, -1).replace(/(\/\/|\/)/g, '<span class="waqf-mark">$1</span>');
+            return `<span class="quran-quote"><span class="q-br">﴿</span>${inner}<span class="q-br">﴾</span></span>`;
+          }
+          return `<span class="waqf-mark">${waqf}</span>`;
+        });
       }
 
       function g2j(gy, gm, gd) {
@@ -3229,7 +3248,7 @@
             ${hasTools ? `
               <div class="faraz-tools">
                 ${f.wordByWord ? `<div class="tool-row"><span class="tool-tag tool-vocab">کلمه‌به‌کلمه و ضمایر</span>${formatPipeListHtml(f.wordByWord)}</div>` : ''}
-                ${f.flowLogic ? `<div class="tool-row"><span class="tool-tag tool-flow">منطق توالی</span><span>${escHtml(f.flowLogic)}</span></div>` : ''}
+                ${f.flowLogic ? `<div class="tool-row"><span class="tool-tag tool-flow">منطق توالی</span>${formatPipeListHtml(f.flowLogic)}</div>` : ''}
                 ${f.vocab ? `<div class="tool-row"><span class="tool-tag tool-vocab">لغات</span>${formatPipeListHtml(f.vocab)}</div>` : ''}
                 ${f.grammarNote ? `<div class="tool-row"><span class="tool-tag tool-gram">قرائت و نحو</span>${formatPipeListHtml(f.grammarNote)}</div>` : ''}
                 ${f.coreIdea ? `<div class="tool-row"><span class="tool-tag tool-core">مغزِ کلام</span><span>${escHtml(f.coreIdea)}</span></div>` : ''}
